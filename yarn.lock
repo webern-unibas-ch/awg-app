@@ -1209,7 +1209,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@es-joy/jsdoccomment@npm:^1.1.0, @es-joy/jsdoccomment@npm:~1.2.7":
+"@es-joy/jsdoccomment@npm:^1.1.0":
   version: 1.2.8
   resolution: "@es-joy/jsdoccomment@npm:1.2.8"
   dependencies:
@@ -1219,6 +1219,19 @@ __metadata:
     esquery: "npm:^1.7.0"
     jsdoc-type-pratt-parser: "npm:~9.5.1"
   checksum: 10c0/a40a8366617de12381598e3b97b62b4399f9141e4278482fbee5df3ce087e88834b5ff2300911cc596ca977a6bf0b49abfd63928d95eaa86431215867e769e99
+  languageName: node
+  linkType: hard
+
+"@es-joy/jsdoccomment@npm:~1.2.11":
+  version: 1.2.12
+  resolution: "@es-joy/jsdoccomment@npm:1.2.12"
+  dependencies:
+    "@types/estree": "npm:^1.0.11"
+    "@typescript-eslint/types": "npm:^8.74.0"
+    comment-parser: "npm:1.4.11"
+    esquery: "npm:^1.7.0"
+    jsdoc-type-pratt-parser: "npm:~9.5.1"
+  checksum: 10c0/03eed66e98d2e37fe3803911645797d147c9ca92c9f74993d11794f2627c390c3793281b93c7ed96c43ea182b5ed7130c2d3cf1a071273d281a07beb92e2c819
   languageName: node
   linkType: hard
 
@@ -4151,18 +4164,18 @@ __metadata:
     d3-zoom: "npm:^3.0.1"
     esbuild-visualizer: "npm:^0.7.0"
     eslint: "npm:^10.17.0"
-    eslint-plugin-jsdoc: "npm:^65.8.0"
+    eslint-plugin-jsdoc: "npm:^65.8.6"
     eslint-plugin-prettier: "npm:^5.5.7"
     globals: "npm:^17.15.0"
     gzipper: "npm:^8.3.0"
     husky: "npm:^9.1.7"
-    jsdom: "npm:^31.2.0"
+    jsdom: "npm:^31.3.0"
     lint-staged: "npm:^17.7.0"
     madge: "npm:^8.0.0"
     n3: "npm:^2.13.12"
     ngx-json-viewer: "npm:^3.2.1"
     playwright: "npm:^1.66.0"
-    prettier: "npm:^3.10.2"
+    prettier: "npm:^3.10.3"
     rdfstore: "webern-unibas-ch/rdfstore-js#v0.9.18-alpha.24"
     rxjs: "npm:~7.8.2"
     stream: "npm:^0.0.3"
@@ -4487,6 +4500,13 @@ __metadata:
   version: 6.0.1
   resolution: "chalk@npm:6.0.1"
   checksum: 10c0/4c58238fa874f531b5201bf99ebd374742be31f8e306c7783d930856aec305f2dea3e07531a8805b2a7ba92807296e39ced52e9f673703e0264d96e83998a429
+  languageName: node
+  linkType: hard
+
+"character-entities@npm:^2.0.2":
+  version: 2.0.2
+  resolution: "character-entities@npm:2.0.2"
+  checksum: 10c0/b0c645a45bcc90ff24f0e0140f4875a8436b8ef13b6bcd31ec02cfb2ca502b680362aa95386f7815bdc04b6464d48cf191210b3840d7c04241a149ede591a308
   languageName: node
   linkType: hard
 
@@ -5741,12 +5761,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"eslint-plugin-jsdoc@npm:^65.8.0":
-  version: 65.8.0
-  resolution: "eslint-plugin-jsdoc@npm:65.8.0"
+"eslint-plugin-jsdoc@npm:^65.8.6":
+  version: 65.8.6
+  resolution: "eslint-plugin-jsdoc@npm:65.8.6"
   dependencies:
     "@es-joy/escodegen": "npm:^5.0.1"
-    "@es-joy/jsdoccomment": "npm:~1.2.7"
+    "@es-joy/jsdoccomment": "npm:~1.2.11"
     "@es-joy/resolve.exports": "npm:1.2.0"
     "@typescript-eslint/utils": "npm:^8.74.0"
     are-docs-informative: "npm:^0.1.1"
@@ -5767,7 +5787,7 @@ __metadata:
   peerDependenciesMeta:
     typescript:
       optional: true
-  checksum: 10c0/6df3a4404091cfca742b075df8968688e40d4168a9c7e3d0e13bada804c74d147e4aac33911b747f4b3450a4430ec1729ac6aebcdfc103ea99763bfa03e2fbda
+  checksum: 10c0/429fd2fdf2df099e11627108428fa61835dcfeb50be6a18543e129c92f46f3afd8439774b4609c844c49f16efc6c60bd2f5d7cea80f93cf6d3a05593fafbead9
   languageName: node
   linkType: hard
 
@@ -7015,13 +7035,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"jsdom@npm:^31.2.0":
-  version: 31.2.0
-  resolution: "jsdom@npm:31.2.0"
+"jsdom@npm:^31.3.0":
+  version: 31.3.0
+  resolution: "jsdom@npm:31.3.0"
   dependencies:
     "@exodus/bytes": "npm:^1.16.0"
     bcp-47: "npm:^3.0.1"
     bcp-47-match: "npm:^3.0.0"
+    character-entities: "npm:^2.0.2"
     data-urls: "npm:^8.0.0"
     decimal.js: "npm:^10.6.0"
     html-encoding-sniffer: "npm:^7.0.0"
@@ -7030,19 +7051,19 @@ __metadata:
     parse5: "npm:^8.1.1"
     parse5-parser-stream: "npm:^8.1.1"
     saxes: "npm:^6.0.0"
-    tough-cookie: "npm:^6.1.0"
+    tough-cookie: "npm:^6.1.1"
     undici: "npm:^8.14.1"
     w3c-xmlserializer: "npm:^6.0.0"
     webidl-conversions: "npm:^8.0.1"
     whatwg-mimetype: "npm:^5.0.0"
-    whatwg-url: "npm:^17.3.1"
+    whatwg-url: "npm:^17.3.2"
     xml-name-validator: "npm:^5.0.0"
   peerDependencies:
     "@napi-rs/canvas": ^1.0.13
   peerDependenciesMeta:
     "@napi-rs/canvas":
       optional: true
-  checksum: 10c0/8519d9cff28a24d608702f04e4966e28208f9fa3c32cc79b1357551dbba4d8bb5955b13b7a629cf445e1d77a20d30723a0bfa9c622293ef2c33dc5c220c96d5c
+  checksum: 10c0/c08a6eb0554796cbaadd7a37eeff97d0be6164ed95b3c05f9fa01fb15f015fb41646909f89a5df94e1c6d570e277db3c1137a41cfa9ad6d66bc8c6cd30c48b4a
   languageName: node
   linkType: hard
 
@@ -8602,12 +8623,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"prettier@npm:^3.10.2":
-  version: 3.10.2
-  resolution: "prettier@npm:3.10.2"
+"prettier@npm:^3.10.3":
+  version: 3.10.3
+  resolution: "prettier@npm:3.10.3"
   bin:
     prettier: bin/prettier.cjs
-  checksum: 10c0/827f6f739cf44e9fda5ac2da2cb7da16687c236d92faefa6a4b7d655a6785b5f9d73b319567c4ef8c4626778a8b6a773f2324731b8f1391db83fdb808034b1dc
+  checksum: 10c0/28437b5b3df06d93413e9e058a831896d1489eb685007ce88305a859127ec756ca59d7a50869b4165b01b7f0d18c334d24976848c2f1a63259b2b94db83fa471
   languageName: node
   linkType: hard
 
@@ -9959,7 +9980,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tough-cookie@npm:^6.1.0":
+"tough-cookie@npm:^6.1.1":
   version: 6.1.1
   resolution: "tough-cookie@npm:6.1.1"
   dependencies:
@@ -10463,7 +10484,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"whatwg-url@npm:^17.1.2, whatwg-url@npm:^17.3.1":
+"whatwg-url@npm:^17.1.2":
   version: 17.3.1
   resolution: "whatwg-url@npm:17.3.1"
   dependencies:
@@ -10471,6 +10492,17 @@ __metadata:
     tr46: "npm:^7.0.0"
     webidl-conversions: "npm:^8.0.1"
   checksum: 10c0/bcd064aee3c86c8fa6514b57768fac99c916f8b327b18c73645121ab437022061cbf5377d348c20a436db028b33a2e93106a65adbf968a1dded69d1654952788
+  languageName: node
+  linkType: hard
+
+"whatwg-url@npm:^17.3.2":
+  version: 17.3.2
+  resolution: "whatwg-url@npm:17.3.2"
+  dependencies:
+    "@exodus/bytes": "npm:^1.16.0"
+    tr46: "npm:^7.0.0"
+    webidl-conversions: "npm:^8.0.1"
+  checksum: 10c0/fc449ed5d7dad8986757edfb61a8d24af84bb5fdafbecf9d0013c5d3fdaabad303a9f5c3a3578d001683cdb0b3ad110630927237de01ff830edd5575c246e93c
   languageName: node
   linkType: hard
 
