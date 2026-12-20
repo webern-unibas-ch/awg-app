@@ -1209,20 +1209,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@es-joy/jsdoccomment@npm:^1.1.0":
-  version: 1.2.8
-  resolution: "@es-joy/jsdoccomment@npm:1.2.8"
-  dependencies:
-    "@types/estree": "npm:^1.0.11"
-    "@typescript-eslint/types": "npm:^8.74.0"
-    comment-parser: "npm:1.4.11"
-    esquery: "npm:^1.7.0"
-    jsdoc-type-pratt-parser: "npm:~9.5.1"
-  checksum: 10c0/a40a8366617de12381598e3b97b62b4399f9141e4278482fbee5df3ce087e88834b5ff2300911cc596ca977a6bf0b49abfd63928d95eaa86431215867e769e99
-  languageName: node
-  linkType: hard
-
-"@es-joy/jsdoccomment@npm:~1.2.11":
+"@es-joy/jsdoccomment@npm:^1.1.0, @es-joy/jsdoccomment@npm:~1.2.11":
   version: 1.2.12
   resolution: "@es-joy/jsdoccomment@npm:1.2.12"
   dependencies:
@@ -10484,18 +10471,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"whatwg-url@npm:^17.1.2":
-  version: 17.3.1
-  resolution: "whatwg-url@npm:17.3.1"
-  dependencies:
-    "@exodus/bytes": "npm:^1.16.0"
-    tr46: "npm:^7.0.0"
-    webidl-conversions: "npm:^8.0.1"
-  checksum: 10c0/bcd064aee3c86c8fa6514b57768fac99c916f8b327b18c73645121ab437022061cbf5377d348c20a436db028b33a2e93106a65adbf968a1dded69d1654952788
-  languageName: node
-  linkType: hard
-
-"whatwg-url@npm:^17.3.2":
+"whatwg-url@npm:^17.1.2, whatwg-url@npm:^17.3.2":
   version: 17.3.2
   resolution: "whatwg-url@npm:17.3.2"
   dependencies:
