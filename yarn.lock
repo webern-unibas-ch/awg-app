@@ -22,7 +22,19 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@angular-devkit/architect@npm:0.2203.0, @angular-devkit/architect@npm:>= 0.2200.0 < 0.2300.0, @angular-devkit/architect@npm:>=0.1800.0 <0.2300.0":
+"@angular-devkit/architect@npm:0.2203.2":
+  version: 0.2203.2
+  resolution: "@angular-devkit/architect@npm:0.2203.2"
+  dependencies:
+    "@angular-devkit/core": "npm:22.3.2"
+    rxjs: "npm:7.8.2"
+  bin:
+    architect: bin/cli.js
+  checksum: 10c0/ae7771f5ae373866b4c25c11d5149a3f6dea15b3225c2be84d033def56fbd878e46ad538e508fb81f6885460cd4fbaca1aaba42db8f5d3ef67330c32f8c2e657
+  languageName: node
+  linkType: hard
+
+"@angular-devkit/architect@npm:>= 0.2200.0 < 0.2300.0, @angular-devkit/architect@npm:>=0.1800.0 <0.2300.0":
   version: 0.2203.0
   resolution: "@angular-devkit/architect@npm:0.2203.0"
   dependencies:
@@ -72,6 +84,25 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@angular-devkit/core@npm:22.3.2":
+  version: 22.3.2
+  resolution: "@angular-devkit/core@npm:22.3.2"
+  dependencies:
+    ajv: "npm:8.20.0"
+    ajv-formats: "npm:3.0.1"
+    jsonc-parser: "npm:3.3.1"
+    picomatch: "npm:4.0.7"
+    rxjs: "npm:7.8.2"
+    source-map: "npm:0.8.0"
+  peerDependencies:
+    chokidar: ^6.0.0
+  peerDependenciesMeta:
+    chokidar:
+      optional: true
+  checksum: 10c0/9c2058dd5c4b8783f411634a19198be2a10cc8f63371fb257debe47924d6e3afc78e310709d6020a4a5b7d3ab2c5a7631105554b1d8e98dfd00b95a1648fd91e
+  languageName: node
+  linkType: hard
+
 "@angular-devkit/schematics@npm:22.0.4":
   version: 22.0.4
   resolution: "@angular-devkit/schematics@npm:22.0.4"
@@ -85,7 +116,20 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@angular-devkit/schematics@npm:22.3.0, @angular-devkit/schematics@npm:>= 22.0.0 < 23.0.0, @angular-devkit/schematics@npm:>=18.0.0 <23.0.0":
+"@angular-devkit/schematics@npm:22.3.2":
+  version: 22.3.2
+  resolution: "@angular-devkit/schematics@npm:22.3.2"
+  dependencies:
+    "@angular-devkit/core": "npm:22.3.2"
+    jsonc-parser: "npm:3.3.1"
+    magic-string: "npm:1.4.5"
+    ora: "npm:10.0.0"
+    rxjs: "npm:7.8.2"
+  checksum: 10c0/9938f6357f9f1de94e8f797ac22424e8ba90ba630c8c6f8808d6f9c0b8f5b02c316d1500d2c13d74d330d2b7ffbdc21c6b0ba8dd64b15bc9159998f1977a2e6e
+  languageName: node
+  linkType: hard
+
+"@angular-devkit/schematics@npm:>= 22.0.0 < 23.0.0, @angular-devkit/schematics@npm:>=18.0.0 <23.0.0":
   version: 22.3.0
   resolution: "@angular-devkit/schematics@npm:22.3.0"
   dependencies:
@@ -192,12 +236,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@angular/build@npm:^22.3.0":
-  version: 22.3.0
-  resolution: "@angular/build@npm:22.3.0"
+"@angular/build@npm:^22.3.2":
+  version: 22.3.2
+  resolution: "@angular/build@npm:22.3.2"
   dependencies:
     "@ampproject/remapping": "npm:2.3.0"
-    "@angular-devkit/architect": "npm:0.2203.0"
+    "@angular-devkit/architect": "npm:0.2203.2"
     "@babel/core": "npm:8.1.0"
     "@inquirer/confirm": "npm:6.4.0"
     "@oxc-parser/binding-wasm32-wasi": "npm:0.158.0"
@@ -234,7 +278,7 @@ __metadata:
     "@angular/platform-browser": ^22.0.0
     "@angular/platform-server": ^22.0.0
     "@angular/service-worker": ^22.0.0
-    "@angular/ssr": ^22.3.0
+    "@angular/ssr": ^22.3.2
     istanbul-lib-instrument: ^6.0.0
     karma: ^6.4.0
     less: ^4.2.0
@@ -279,21 +323,21 @@ __metadata:
       optional: true
     vitest:
       optional: true
-  checksum: 10c0/c7d39c4f2f2fe07b3d9d57511f235aca815f6943471d5f35c083509bfee8597265d0eb0673df5fecb3b6e6e3d9cb942d7cf2390eec35e163a6497ed29bfaf97c
+  checksum: 10c0/3b107c34d5593a121bdc759b26af82e5000dae51f1ea07cc32433d2aa9c20d21efb5bb394e2ccf03594d79b1dc07d3e8009724b68e7e6d2d54f6a8519fcf72f1
   languageName: node
   linkType: hard
 
-"@angular/cli@npm:^22.3.0":
-  version: 22.3.0
-  resolution: "@angular/cli@npm:22.3.0"
+"@angular/cli@npm:^22.3.2":
+  version: 22.3.2
+  resolution: "@angular/cli@npm:22.3.2"
   dependencies:
-    "@angular-devkit/architect": "npm:0.2203.0"
-    "@angular-devkit/core": "npm:22.3.0"
-    "@angular-devkit/schematics": "npm:22.3.0"
+    "@angular-devkit/architect": "npm:0.2203.2"
+    "@angular-devkit/core": "npm:22.3.2"
+    "@angular-devkit/schematics": "npm:22.3.2"
     "@inquirer/prompts": "npm:8.8.0"
     "@listr2/prompt-adapter-inquirer": "npm:4.3.4"
     "@modelcontextprotocol/server": "npm:2.4.0"
-    "@schematics/angular": "npm:22.3.0"
+    "@schematics/angular": "npm:22.3.2"
     jsonc-parser: "npm:3.3.1"
     listr2: "npm:11.4.1"
     npm-package-arg: "npm:14.0.0"
@@ -303,7 +347,7 @@ __metadata:
     zod: "npm:4.6.7"
   bin:
     ng: bin/ng.js
-  checksum: 10c0/ec96b7be4022124e4d7f786e67f3fc249b33f6cea0269eade5b7f19c0a9f8fcadf978f7540fd5586f52e0128d27646051f782b9f7a216ca81c755c4db3d59897
+  checksum: 10c0/513f361effca53d37b3520fe74afe354ee13d5ba4aa5562f71d4d57bd48fd601a32cf2ff0ed86a2d5786c1439250ec8411998d8f0e2dcf92803a7aa3a43bc31b
   languageName: node
   linkType: hard
 
@@ -2954,16 +2998,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@schematics/angular@npm:22.3.0":
-  version: 22.3.0
-  resolution: "@schematics/angular@npm:22.3.0"
+"@schematics/angular@npm:22.3.2":
+  version: 22.3.2
+  resolution: "@schematics/angular@npm:22.3.2"
   dependencies:
-    "@angular-devkit/core": "npm:22.3.0"
-    "@angular-devkit/schematics": "npm:22.3.0"
+    "@angular-devkit/core": "npm:22.3.2"
+    "@angular-devkit/schematics": "npm:22.3.2"
     jsonc-parser: "npm:3.3.1"
     oxc-parser: "npm:0.158.0"
     typescript: "npm:6.0.3"
-  checksum: 10c0/20de2f8dcb6eedaf31f42254bd91b498b8cfcd382baa870e08e76e4245c846d628f3edf77002a5b4abb349e74f2e384c784d552a1a9794be9633ce3cc6725474
+  checksum: 10c0/670e25cc93a309efdb2eb623f898e31bf7a604f1a9e370e57a67989c1d485a693c4e9d72b98424c5c252d5f26c7334d25a3a087308ea736d1bbc1ca8d4a0b331
   languageName: node
   linkType: hard
 
@@ -4107,8 +4151,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "awg-app@workspace:."
   dependencies:
-    "@angular/build": "npm:^22.3.0"
-    "@angular/cli": "npm:^22.3.0"
+    "@angular/build": "npm:^22.3.2"
+    "@angular/cli": "npm:^22.3.2"
     "@angular/common": "npm:^22.3.3"
     "@angular/compiler": "npm:^22.3.3"
     "@angular/compiler-cli": "npm:^22.3.3"
