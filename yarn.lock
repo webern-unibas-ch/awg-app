@@ -22,7 +22,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@angular-devkit/architect@npm:0.2203.2":
+"@angular-devkit/architect@npm:0.2203.2, @angular-devkit/architect@npm:>= 0.2200.0 < 0.2300.0, @angular-devkit/architect@npm:>=0.1800.0 <0.2300.0":
   version: 0.2203.2
   resolution: "@angular-devkit/architect@npm:0.2203.2"
   dependencies:
@@ -31,18 +31,6 @@ __metadata:
   bin:
     architect: bin/cli.js
   checksum: 10c0/ae7771f5ae373866b4c25c11d5149a3f6dea15b3225c2be84d033def56fbd878e46ad538e508fb81f6885460cd4fbaca1aaba42db8f5d3ef67330c32f8c2e657
-  languageName: node
-  linkType: hard
-
-"@angular-devkit/architect@npm:>= 0.2200.0 < 0.2300.0, @angular-devkit/architect@npm:>=0.1800.0 <0.2300.0":
-  version: 0.2203.0
-  resolution: "@angular-devkit/architect@npm:0.2203.0"
-  dependencies:
-    "@angular-devkit/core": "npm:22.3.0"
-    rxjs: "npm:7.8.2"
-  bin:
-    architect: bin/cli.js
-  checksum: 10c0/0147dddd415c1f3d84d5cf365e8b0805b61d25afdc49d6de051917f492e7ef327b9eb6fe8e75d7f96e0975555124a0e58a7f2242f3956ff7bb523e7eb3fdf571
   languageName: node
   linkType: hard
 
@@ -65,26 +53,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@angular-devkit/core@npm:22.3.0, @angular-devkit/core@npm:>= 22.0.0 < 23.0.0, @angular-devkit/core@npm:>=18.0.0 <23.0.0":
-  version: 22.3.0
-  resolution: "@angular-devkit/core@npm:22.3.0"
-  dependencies:
-    ajv: "npm:8.20.0"
-    ajv-formats: "npm:3.0.1"
-    jsonc-parser: "npm:3.3.1"
-    picomatch: "npm:4.0.7"
-    rxjs: "npm:7.8.2"
-    source-map: "npm:0.8.0"
-  peerDependencies:
-    chokidar: ^6.0.0
-  peerDependenciesMeta:
-    chokidar:
-      optional: true
-  checksum: 10c0/9be177f01c98a7e2c2a457a2e2eeeab8669d56c6ffa4399d8e2919528c7c363d95802ae8640e0b3ab4e606d7169f038b040f3db99072ad7f1315217ddaaff92d
-  languageName: node
-  linkType: hard
-
-"@angular-devkit/core@npm:22.3.2":
+"@angular-devkit/core@npm:22.3.2, @angular-devkit/core@npm:>= 22.0.0 < 23.0.0, @angular-devkit/core@npm:>=18.0.0 <23.0.0":
   version: 22.3.2
   resolution: "@angular-devkit/core@npm:22.3.2"
   dependencies:
@@ -116,7 +85,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@angular-devkit/schematics@npm:22.3.2":
+"@angular-devkit/schematics@npm:22.3.2, @angular-devkit/schematics@npm:>= 22.0.0 < 23.0.0, @angular-devkit/schematics@npm:>=18.0.0 <23.0.0":
   version: 22.3.2
   resolution: "@angular-devkit/schematics@npm:22.3.2"
   dependencies:
@@ -126,19 +95,6 @@ __metadata:
     ora: "npm:10.0.0"
     rxjs: "npm:7.8.2"
   checksum: 10c0/9938f6357f9f1de94e8f797ac22424e8ba90ba630c8c6f8808d6f9c0b8f5b02c316d1500d2c13d74d330d2b7ffbdc21c6b0ba8dd64b15bc9159998f1977a2e6e
-  languageName: node
-  linkType: hard
-
-"@angular-devkit/schematics@npm:>= 22.0.0 < 23.0.0, @angular-devkit/schematics@npm:>=18.0.0 <23.0.0":
-  version: 22.3.0
-  resolution: "@angular-devkit/schematics@npm:22.3.0"
-  dependencies:
-    "@angular-devkit/core": "npm:22.3.0"
-    jsonc-parser: "npm:3.3.1"
-    magic-string: "npm:1.4.5"
-    ora: "npm:10.0.0"
-    rxjs: "npm:7.8.2"
-  checksum: 10c0/b65c61ce135acb48769dc2780d9e11775a08817764635e687a0185d800a5d35835443c92040b04783ff509e8cd5b87b4081f0f83f26db4e4ec33249344442b92
   languageName: node
   linkType: hard
 
