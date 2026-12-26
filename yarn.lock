@@ -1190,20 +1190,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@es-joy/jsdoccomment@npm:^1.1.0":
-  version: 1.2.12
-  resolution: "@es-joy/jsdoccomment@npm:1.2.12"
-  dependencies:
-    "@types/estree": "npm:^1.0.11"
-    "@typescript-eslint/types": "npm:^8.74.0"
-    comment-parser: "npm:1.4.11"
-    esquery: "npm:^1.7.0"
-    jsdoc-type-pratt-parser: "npm:~9.5.1"
-  checksum: 10c0/03eed66e98d2e37fe3803911645797d147c9ca92c9f74993d11794f2627c390c3793281b93c7ed96c43ea182b5ed7130c2d3cf1a071273d281a07beb92e2c819
-  languageName: node
-  linkType: hard
-
-"@es-joy/jsdoccomment@npm:~1.2.13":
+"@es-joy/jsdoccomment@npm:^1.1.0, @es-joy/jsdoccomment@npm:~1.2.13":
   version: 1.2.14
   resolution: "@es-joy/jsdoccomment@npm:1.2.14"
   dependencies:
@@ -10638,7 +10625,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"yargs@npm:18.2.0, yargs@npm:^18.0.0":
+"yargs@npm:18.2.0":
   version: 18.2.0
   resolution: "yargs@npm:18.2.0"
   dependencies:
@@ -10667,7 +10654,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"yargs@npm:^18.2.1":
+"yargs@npm:^18.0.0, yargs@npm:^18.2.1":
   version: 18.2.1
   resolution: "yargs@npm:18.2.1"
   dependencies:
