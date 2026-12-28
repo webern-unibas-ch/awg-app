@@ -620,6 +620,15 @@ describe('GraphVisualizerComponent (DONE)', () => {
 
                     expectSpyCall(showToastMessageSpy, 1, [toastMessage, 'error']);
                 });
+
+                it('... should trigger `showToastMessage()` on infoMessageRequest event', () => {
+                    consoleSpy = vi.spyOn(console, 'info').mockImplementation(mockConsole.log);
+                    const toastMessage = new ToastMessage('Test', 'test message');
+
+                    getChildCmp(GraphEditorSparqlComponent).infoMessageRequest.emit(toastMessage);
+
+                    expectSpyCall(showToastMessageSpy, 1, [toastMessage, 'info']);
+                });
             });
 
             describe('GraphResultsConstructComponent (hollow)', () => {

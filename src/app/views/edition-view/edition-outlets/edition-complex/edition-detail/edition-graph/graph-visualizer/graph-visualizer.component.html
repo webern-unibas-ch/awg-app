@@ -24,6 +24,7 @@
                     [(query)]="query"
                     [isFullscreenMode]="isFullscreen"
                     (errorMessageRequest)="showToastMessage($event, 'error')"
+                    (infoMessageRequest)="showToastMessage($event, 'info')"
                     (performQueryRequest)="performQuery()"
                     (resetQueryRequest)="resetQuery($event)" />
             </div>
