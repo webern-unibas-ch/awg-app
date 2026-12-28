@@ -172,10 +172,10 @@ describe('SparqlUtils (DONE)', () => {
 
             it('... should drop expressions of the projection and keep solution modifiers', () => {
                 const constructQuery = toConstructQuery(
-                    'SELECT ?c (COUNT(?c) AS ?n)\nWHERE { ?s a ?c } GROUP BY ?c ORDER BY ?n LIMIT 10'
+                    'SELECT ?s (STR(?c) AS ?n)\nWHERE { ?s a ?c } ORDER BY ?s LIMIT 10'
                 );
 
-                expectToBe(constructQuery, 'CONSTRUCT\nWHERE { ?s a ?c } GROUP BY ?c ORDER BY ?n LIMIT 10');
+                expectToBe(constructQuery, 'CONSTRUCT\nWHERE { ?s a ?c } ORDER BY ?s LIMIT 10');
             });
 
             it('... should add the WHERE keyword if missing', () => {
@@ -197,6 +197,8 @@ describe('SparqlUtils (DONE)', () => {
                 { desc: 'OPTIONAL', query: 'SELECT * WHERE { ?s ?p ?o OPTIONAL { ?o ?q ?r } }' },
                 { desc: 'a nested group', query: 'SELECT * WHERE { { ?s ?p ?o } }' },
                 { desc: 'a property path', query: 'SELECT * WHERE { ?s ex:a/ex:b ?o }' },
+                { desc: 'GROUP BY', query: 'SELECT ?c (COUNT(?s) AS ?n) WHERE { ?s a ?c } GROUP BY ?c ORDER BY ?n' },
+                { desc: 'HAVING', query: 'SELECT (COUNT(?s) AS ?n) WHERE { ?s a ?c } HAVING (COUNT(?s) > 1)' },
             ])('... should hold null for $desc', ({ query }) => {
                 const constructQuery = toConstructQuery(query);
 
