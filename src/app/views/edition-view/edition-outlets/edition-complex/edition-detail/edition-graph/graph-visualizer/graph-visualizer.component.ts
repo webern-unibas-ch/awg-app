@@ -7,7 +7,8 @@ import { Component, computed, inject, input, linkedSignal, resource, untracked }
 import { ToastComponent } from '@awg-shared/toast/toast.component';
 import { ToastMessage, ToastService } from '@awg-shared/toast/toast.service';
 import { ERROR_UTILS } from '@awg-shared/utils/error-utils';
-import { GraphQuery, GraphRdfData } from '@awg-views/edition-view/models/graph.model';
+import { ViewHandleTypes } from '@awg-shared/view-handle-button-group/view-handle.model';
+import { GraphQuery, GraphQueryType, GraphRdfData } from '@awg-views/edition-view/models/graph.model';
 
 import { GraphEditorSparqlComponent } from './editor/sparql/graph-editor-sparql.component';
 import { GraphEditorTriplesComponent } from './editor/triples/graph-editor-triples.component';
@@ -171,9 +172,9 @@ export class GraphVisualizerComponent {
     /**
      * Public method: resetQuery.
      *
-     * It resets a given query to its initial value
-     * if it is known from the query list (or to the first query of the list
-     * if no query is given), and performs it.
+     * It resets a given query to its initial value from the query list
+     * (or to the first query of the list if the query is unknown or not given),
+     * keeps its type (and thus the view) if possible, and performs it.
      *
      * @param {GraphQuery} [query] The given sample query.
      * @returns {void} Resets and performs the query.
@@ -184,7 +185,8 @@ export class GraphVisualizerComponent {
             return;
         }
 
-        this.query.set({ ...foundQuery });
+        const resetQuery = this._switchToQueryType(foundQuery, query?.queryType ?? null);
+        this.query.set({ ...resetQuery });
 
         this.performQuery();
     }
@@ -269,6 +271,24 @@ export class GraphVisualizerComponent {
     private _createQueryRequest(): SparqlQueryRequest {
         const { queryType, queryString } = this.query();
         return { queryType, queryString, triples: this.triples() };
+    }
+
+    /**
+     * Private method: _switchToQueryType.
+     *
+     * It switches a given query to a given query type.
+     *
+     * @param {GraphQuery} query The given query.
+     * @param {GraphQueryType} queryType The given query type.
+     * @returns {GraphQuery} The switched query, or the given query if it cannot be switched.
+     */
+    private _switchToQueryType(query: GraphQuery, queryType: GraphQueryType): GraphQuery {
+        if (!GRAPH_QUERY_UTILS.isRunnableQueryType(queryType)) {
+            return query;
+        }
+
+        const viewType = queryType === 'select' ? ViewHandleTypes.TABLE : ViewHandleTypes.GRAPH;
+        return GRAPH_QUERY_UTILS.switchQueryType(query, viewType) ?? query;
     }
 
     /**

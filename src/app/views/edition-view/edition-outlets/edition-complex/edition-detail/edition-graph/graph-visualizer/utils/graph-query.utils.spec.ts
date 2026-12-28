@@ -117,42 +117,23 @@ describe('GraphQueryUtils (DONE)', () => {
                 expect(findQuery([], secondQuery)).toBeUndefined();
             });
 
-            describe('... should return the given query as is, if', () => {
-                it('... only queryLabel is known but not queryType', () => {
-                    const secondQuery = getItemAt(expectedQueryList, 1);
-                    const thirdQuery = getItemAt(expectedQueryList, 2);
-                    const changedQuery: GraphQuery = {
-                        ...secondQuery,
-                        queryType: 'select',
-                        queryString: thirdQuery.queryString,
-                    };
+            it('... should return the first query with the queryLabel if only the queryLabel is known', () => {
+                const secondQuery = getItemAt(expectedQueryList, 1);
+                const changedQuery: GraphQuery = { ...secondQuery, queryType: 'ask', queryString: '' };
 
-                    const foundQuery = findQuery(expectedQueryList, changedQuery);
+                const foundQuery = findQuery(expectedQueryList, changedQuery);
 
-                    expectToBe(foundQuery, changedQuery);
-                });
+                expectToBe(foundQuery, secondQuery);
+            });
 
-                it('... only queryType is known but not queryLabel', () => {
-                    const secondQuery = getItemAt(expectedQueryList, 1);
-                    const changedQuery: GraphQuery = { ...secondQuery, queryLabel: 'select all tests' };
+            it('... should return the first query of the query list if the queryLabel is unknown', () => {
+                const firstQuery = getItemAt(expectedQueryList, 0);
+                const secondQuery = getItemAt(expectedQueryList, 1);
+                const changedQuery: GraphQuery = { ...secondQuery, queryLabel: 'unknown' };
 
-                    const foundQuery = findQuery(expectedQueryList, changedQuery);
+                const foundQuery = findQuery(expectedQueryList, changedQuery);
 
-                    expectToBe(foundQuery, changedQuery);
-                });
-
-                it('... given query is not in queryList', () => {
-                    const changedQuery: GraphQuery = {
-                        queryType: 'select',
-                        queryLabel: 'Test Query 4',
-                        queryString:
-                            'PREFIX example: <https://example.com/onto#> \n\n SELECT * WHERE { ?test4 ?has ?success4 . }',
-                    };
-
-                    const foundQuery = findQuery(expectedQueryList, changedQuery);
-
-                    expectToBe(foundQuery, changedQuery);
-                });
+                expectToBe(foundQuery, firstQuery);
             });
         });
 

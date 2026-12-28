@@ -211,24 +211,24 @@ describe('GraphEditorSparqlComponent (DONE)', () => {
         });
 
         describe('... computed signal `isExampleQueriesEnabled`', () => {
-            it('... should hold true if queryList is given and query has type, label and string', () => {
+            it('... should hold true if queryList is not empty', () => {
                 expectToBe(component.isExampleQueriesEnabled(), true);
             });
 
-            describe('... should hold false if', () => {
-                it.each([
-                    { desc: 'query.queryType is null', query: { queryType: null }, list: undefined },
-                    { desc: 'query.queryLabel is an empty string', query: { queryLabel: '' }, list: undefined },
-                    { desc: 'query.queryString is an empty string', query: { queryString: '' }, list: undefined },
-                    { desc: 'queryList is empty', query: {}, list: [] },
-                ])('... $desc', ({ query, list }) => {
-                    fixture.componentRef.setInput('query', { ...expectedConstructQuery1, ...query });
-                    if (list) {
-                        fixture.componentRef.setInput('queryList', list);
-                    }
-
-                    expectToBe(component.isExampleQueriesEnabled(), false);
+            it('... should hold true for an empty query without type', () => {
+                fixture.componentRef.setInput('query', {
+                    ...expectedConstructQuery1,
+                    queryType: null,
+                    queryString: '',
                 });
+
+                expectToBe(component.isExampleQueriesEnabled(), true);
+            });
+
+            it('... should hold false if queryList is empty', () => {
+                fixture.componentRef.setInput('queryList', []);
+
+                expectToBe(component.isExampleQueriesEnabled(), false);
             });
         });
 

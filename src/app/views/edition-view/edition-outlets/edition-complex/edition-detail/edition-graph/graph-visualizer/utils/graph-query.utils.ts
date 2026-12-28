@@ -55,27 +55,18 @@ export function initialQuery(queryList: GraphQuery[]): GraphQuery {
 /**
  * Utils method: findQuery.
  *
- * It finds the query of a given query list with the same label and type as a given query
- * (the given query itself if it is not in the list, the first query of the list if none is given).
+ * It finds the query of a given query list that fits a given query best:
+ * the one with the same label and type, otherwise the first one with the same label
+ * (the type changes with the query string), otherwise the first query of the list.
  *
  * @param {GraphQuery[]} queryList The given query list.
  * @param {GraphQuery} [query] The optional given query.
  * @returns {GraphQuery | undefined} The found query, or undefined for an empty query list.
  */
 export function findQuery(queryList: GraphQuery[], query?: GraphQuery): GraphQuery | undefined {
-    const [firstQuery] = queryList;
-    if (!firstQuery) {
-        return undefined;
-    }
-    if (!query) {
-        return firstQuery;
-    }
+    const labelQueries = queryList.filter(listQuery => listQuery.queryLabel === query?.queryLabel);
 
-    return (
-        queryList.find(
-            listQuery => query.queryLabel === listQuery.queryLabel && query.queryType === listQuery.queryType
-        ) ?? query
-    );
+    return labelQueries.find(listQuery => listQuery.queryType === query?.queryType) ?? labelQueries[0] ?? queryList[0];
 }
 
 /**

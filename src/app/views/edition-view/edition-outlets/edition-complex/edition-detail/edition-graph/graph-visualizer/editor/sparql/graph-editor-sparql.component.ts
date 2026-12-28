@@ -116,13 +116,9 @@ export class GraphEditorSparqlComponent {
     /**
      * Readonly computed signal: isExampleQueriesEnabled.
      *
-     * It holds a boolean flag if the query is a valid query (with type, label and string)
-     * and a query list is given.
+     * It holds a boolean flag if a query list is given.
      */
-    readonly isExampleQueriesEnabled = computed(() => {
-        const query = this.query();
-        return !!(query.queryType && query.queryLabel && query.queryString && this.queryList().length);
-    });
+    readonly isExampleQueriesEnabled = computed(() => this.queryList().length > 0);
 
     /**
      * Public method: clearQuery.

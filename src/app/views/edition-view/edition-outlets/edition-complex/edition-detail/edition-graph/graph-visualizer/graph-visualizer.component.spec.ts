@@ -764,6 +764,42 @@ describe('GraphVisualizerComponent (DONE)', () => {
                     expectToEqual(component.query(), expectedSecondQuery);
                 });
 
+                it('... should reset a cleared query that was performed with another query type', () => {
+                    component.query.set({ ...expectedSecondQuery, queryString: 'ASK {}' });
+                    component.performQuery();
+                    component.query.update(query => ({ ...query, queryString: '' }));
+
+                    component.resetQuery(component.query());
+
+                    expectToEqual(component.query(), expectedSecondQuery);
+                });
+
+                it('... should reset a changed query that was switched to the table view to the select version', () => {
+                    const expectedSelectVersion: GraphQuery = {
+                        ...expectedSecondQuery,
+                        queryType: 'select',
+                        queryString: expectedSecondQuery.queryString.replace('CONSTRUCT', 'SELECT *'),
+                    };
+
+                    component.resetQuery({ ...expectedSelectVersion, queryString: '' });
+
+                    expectToEqual(component.query(), expectedSelectVersion);
+                });
+
+                it('... should reset to the query from queryList if it cannot be switched to the current query type', async () => {
+                    const filterQuery: GraphQuery = {
+                        queryType: 'select',
+                        queryLabel: 'Test Query 4',
+                        queryString: 'SELECT * WHERE { ?s ?p ?o FILTER (?s = ?o) }',
+                    };
+                    fixture.componentRef.setInput('rdfData', { ...expectedRdfData, queryList: [filterQuery] });
+                    await detectChangesOnPush(fixture);
+
+                    component.resetQuery({ ...filterQuery, queryType: 'construct', queryString: '' });
+
+                    expectToEqual(component.query(), filterQuery);
+                });
+
                 it('... should set initial query (queryList[0]) if no query is provided', () => {
                     component.query.set({ ...expectedSecondQuery });
 
@@ -957,6 +993,12 @@ describe('GraphVisualizerComponent (DONE)', () => {
                         queryString: currentQuery.queryString,
                         triples: expectedChangedTriples,
                     });
+                });
+            });
+
+            describe('#_switchToQueryType()', () => {
+                it('... should have a method `_switchToQueryType`', () => {
+                    expect(component['_switchToQueryType']).toBeDefined();
                 });
             });
 
