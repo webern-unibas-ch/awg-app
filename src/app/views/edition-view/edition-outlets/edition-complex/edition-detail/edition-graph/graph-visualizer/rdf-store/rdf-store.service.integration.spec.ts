@@ -150,6 +150,17 @@ describe(
                 expectToEqual(Object.keys(firstBlankBinding), ['s']);
             });
 
+            it('... should return the variables of all branches of a UNION', async () => {
+                const query = `${PREFIXES}\nSELECT * WHERE { { ?a rdfs:label ?label } UNION { ?b ex:name ?name } }`;
+
+                const { variables, bindings } = await service.select(TURTLE, query);
+                const sortedVariables = [...variables].sort();
+                const boundVariables = bindings.map(binding => Object.keys(binding).sort().join(' ')).sort();
+
+                expectToEqual(sortedVariables, ['a', 'b', 'label', 'name']);
+                expectToEqual(boundVariables, ['a label', 'b name']);
+            });
+
             it('... should convert typed and plain literals', async () => {
                 const query = `${PREFIXES}\nSELECT ?count ?name WHERE { ex:a ex:count ?count ; ex:knows ?b . ?b ex:name ?name }`;
 
