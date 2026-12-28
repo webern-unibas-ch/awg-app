@@ -245,54 +245,59 @@ describe('GraphQueryUtils (DONE)', () => {
                 expectToEqual(query, constructQuery);
             });
 
-            it.each([
-                {
-                    desc: 'a construct query for the graph view',
-                    query: { queryType: 'construct', queryLabel: 'Q', queryString: 'CONSTRUCT\nWHERE {}' },
-                    viewType: ViewHandleTypes.GRAPH,
-                },
-                {
-                    desc: 'a select query for the table view',
-                    query: { queryType: 'select', queryLabel: 'Q', queryString: 'SELECT *\nWHERE {}' },
-                    viewType: ViewHandleTypes.TABLE,
-                },
-                {
-                    desc: 'a construct query without `CONSTRUCT` for the table view',
-                    query: { queryType: 'construct', queryLabel: 'Q', queryString: 'ASK WHERE {}' },
-                    viewType: ViewHandleTypes.TABLE,
-                },
-                {
-                    desc: 'a select query without `SELECT` for the graph view',
-                    query: { queryType: 'select', queryLabel: 'Q', queryString: 'ASK WHERE {}' },
-                    viewType: ViewHandleTypes.GRAPH,
-                },
-                {
-                    desc: 'a select query with a non-triples pattern for the graph view',
-                    query: {
-                        queryType: 'select',
-                        queryLabel: 'Q',
-                        queryString: 'SELECT *\nWHERE { ?s ?p ?o OPTIONAL { ?o ?q ?r } }',
+            describe('... should return an equal query for', () => {
+                it.each([
+                    {
+                        desc: 'a construct query and the graph view',
+                        query: constructQuery,
+                        viewType: ViewHandleTypes.GRAPH,
                     },
-                    viewType: ViewHandleTypes.GRAPH,
-                },
-                {
-                    desc: 'any query for the grid view',
-                    query: { queryType: 'construct', queryLabel: 'Q', queryString: 'CONSTRUCT\nWHERE {}' },
-                    viewType: ViewHandleTypes.GRID,
-                },
-                {
-                    desc: 'any query for an unknown view',
-                    query: { queryType: 'construct', queryLabel: 'Q', queryString: 'CONSTRUCT\nWHERE {}' },
-                    viewType: undefined as unknown as ViewHandleTypes,
-                },
-            ] as { desc: string; query: GraphQuery; viewType: ViewHandleTypes }[])(
-                '... should keep $desc unchanged',
-                ({ query, viewType }) => {
+                    { desc: 'a select query and the table view', query: selectQuery, viewType: ViewHandleTypes.TABLE },
+                    { desc: 'any query and the grid view', query: constructQuery, viewType: ViewHandleTypes.GRID },
+                    {
+                        desc: 'any query and an unknown view',
+                        query: constructQuery,
+                        viewType: undefined as unknown as ViewHandleTypes,
+                    },
+                ])('... $desc', ({ query, viewType }) => {
                     const switchedQuery = switchQueryType(query, viewType);
 
-                    expectToBe(switchedQuery, query);
-                }
-            );
+                    expectToEqual(switchedQuery, query);
+                });
+            });
+
+            describe('... should return a query with the type of its edited query string for', () => {
+                it.each([
+                    { desc: 'the graph view', query: constructQuery, viewType: ViewHandleTypes.GRAPH },
+                    { desc: 'the table view', query: selectQuery, viewType: ViewHandleTypes.TABLE },
+                ])('... $desc', ({ query, viewType }) => {
+                    const switchedQuery = switchQueryType({ ...query, queryType: 'ask' }, viewType);
+
+                    expectToEqual(switchedQuery, query);
+                });
+            });
+
+            describe('... should return null for', () => {
+                it.each([
+                    {
+                        desc: 'a construct query with an unclosed template and the table view',
+                        queryString: 'CONSTRUCT { ?s ?p ?o',
+                        viewType: ViewHandleTypes.TABLE,
+                    },
+                    {
+                        desc: 'a select query with a non-triples pattern and the graph view',
+                        queryString: 'SELECT *\nWHERE { ?s ?p ?o OPTIONAL { ?o ?q ?r } }',
+                        viewType: ViewHandleTypes.GRAPH,
+                    },
+                    { desc: 'an ask query and the table view', queryString: 'ASK {}', viewType: ViewHandleTypes.TABLE },
+                    { desc: 'an ask query and the graph view', queryString: 'ASK {}', viewType: ViewHandleTypes.GRAPH },
+                    { desc: 'an empty query and the graph view', queryString: '', viewType: ViewHandleTypes.GRAPH },
+                ])('... $desc', ({ queryString, viewType }) => {
+                    const switchedQuery = switchQueryType({ ...selectQuery, queryString }, viewType);
+
+                    expect(switchedQuery).toBeNull();
+                });
+            });
         });
 
         describe('#emptyResult()', () => {

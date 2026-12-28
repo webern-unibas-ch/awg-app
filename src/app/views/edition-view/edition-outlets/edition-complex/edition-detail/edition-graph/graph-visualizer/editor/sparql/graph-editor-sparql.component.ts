@@ -11,10 +11,9 @@ import { ToastMessage } from '@awg-shared/toast/toast.service';
 import { ViewHandleButtonGroupComponent } from '@awg-shared/view-handle-button-group/view-handle-button-group.component';
 import { ViewHandle, ViewHandleTypes } from '@awg-shared/view-handle-button-group/view-handle.model';
 
-import { GraphQuery, GraphQueryType } from '@awg-views/edition-view/models/graph.model';
+import { GraphQuery } from '@awg-views/edition-view/models/graph.model';
 
 import { GRAPH_QUERY_UTILS } from '@awg-graph/graph-visualizer/utils/graph-query.utils';
-import { SPARQL_UTILS } from '@awg-graph/graph-visualizer/utils/sparql.utils';
 
 import { GraphEditorActionButtonsComponent } from '../action-buttons/graph-editor-action-buttons.component';
 import { ExampleQueriesComponent } from './example-queries/example-queries.component';
@@ -110,7 +109,9 @@ export class GraphEditorSparqlComponent {
      *
      * It holds the view type according to the query type.
      */
-    readonly selectedViewType = computed(() => this._getViewType(this.query().queryType));
+    readonly selectedViewType = computed(() =>
+        this.query().queryType === 'select' ? ViewHandleTypes.TABLE : ViewHandleTypes.GRAPH
+    );
 
     /**
      * Readonly computed signal: isExampleQueriesEnabled.
@@ -152,17 +153,20 @@ export class GraphEditorSparqlComponent {
      * It switches the query according to the given view type
      * and performs the switched query. If the query cannot be switched,
      * it emits an info message to the {@link infoMessageRequest} instead.
+     * An empty query is kept and left to {@link performQuery}, which reports it.
      *
      * @param {ViewHandleTypes} viewType The given view type.
      * @returns {void} Performs a new query with switched query type or triggers the info message.
      */
     onViewChange(viewType: ViewHandleTypes): void {
         const query = this.query();
-        // The query string may have been edited since its type was set
-        const queryType = SPARQL_UTILS.getQueryType(query.queryString);
-        const switchedQuery = GRAPH_QUERY_UTILS.switchQueryType({ ...query, queryType }, viewType);
+        if (!query.queryString) {
+            this.performQuery();
+            return;
+        }
 
-        if (query.queryString && this._getViewType(switchedQuery.queryType) !== viewType) {
+        const switchedQuery = GRAPH_QUERY_UTILS.switchQueryType(query, viewType);
+        if (!switchedQuery) {
             this.infoMessageRequest.emit(this._createMissingViewMessage(viewType));
             return;
         }
@@ -216,17 +220,5 @@ export class GraphEditorSparqlComponent {
             `This query cannot be converted for the ${viewType} view${reason}. The current view is kept.`,
             6000
         );
-    }
-
-    /**
-     * Private method: _getViewType.
-     *
-     * It gets the view type that displays the results of a given query type.
-     *
-     * @param {GraphQueryType} queryType The given query type.
-     * @returns {ViewHandleTypes} The view type.
-     */
-    private _getViewType(queryType: GraphQueryType): ViewHandleTypes {
-        return queryType === 'select' ? ViewHandleTypes.TABLE : ViewHandleTypes.GRAPH;
     }
 }

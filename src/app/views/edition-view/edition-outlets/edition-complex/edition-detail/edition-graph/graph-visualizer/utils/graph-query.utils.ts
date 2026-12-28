@@ -115,20 +115,29 @@ export function emptyResult(queryType: GraphQueryType): SparqlResult {
  *
  * It switches the type and string of a given query according to a given view type
  * (a CONSTRUCT query to a SELECT query for the table view and vice versa for the graph view).
- * Queries that need no or allow no conversion are returned unchanged.
+ * The current type is derived from the query string, which may have been edited since the type was set.
+ * Queries for views without conversion are returned unchanged.
  *
  * @param {GraphQuery} query The given query.
  * @param {ViewHandleTypes} viewType The given view type.
- * @returns {GraphQuery} The switched query (or the given query if nothing is to switch).
+ * @returns {GraphQuery | null} The query for the view, or null if it cannot be converted.
  */
-export function switchQueryType(query: GraphQuery, viewType: ViewHandleTypes): GraphQuery {
+export function switchQueryType(query: GraphQuery, viewType: ViewHandleTypes): GraphQuery | null {
     const conversion = VIEW_QUERY_TYPE_CONVERSIONS[viewType];
-    if (conversion?.from !== query.queryType) {
+    if (!conversion) {
         return query;
     }
 
+    const queryType = SPARQL_UTILS.getQueryType(query.queryString);
+    if (queryType === conversion.to) {
+        return { ...query, queryType };
+    }
+    if (queryType !== conversion.from) {
+        return null;
+    }
+
     const queryString = conversion.convert(query.queryString);
-    return queryString ? { ...query, queryString, queryType: conversion.to } : query;
+    return queryString ? { ...query, queryString, queryType: conversion.to } : null;
 }
 
 /**

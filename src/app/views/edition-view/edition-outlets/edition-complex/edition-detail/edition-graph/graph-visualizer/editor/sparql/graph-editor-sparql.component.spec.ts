@@ -713,11 +713,12 @@ describe('GraphEditorSparqlComponent (DONE)', () => {
                     expectSpyCall(emitInfoMessageRequestSpy, 0);
                 });
 
-                it('... should emit only the `errorMessageRequest` if no query string is given', () => {
+                it('... should emit only the `errorMessageRequest` and keep the query if no query string is given', () => {
                     component.clearQuery();
 
                     component.onViewChange(ViewHandleTypes.TABLE);
 
+                    expectToEqual(component.query(), { ...expectedConstructQuery1, queryString: '' });
                     expectSpyCall(emitErrorMessageRequestSpy, 1);
                     expectSpyCall(emitInfoMessageRequestSpy, 0);
                 });
@@ -853,24 +854,6 @@ describe('GraphEditorSparqlComponent (DONE)', () => {
             describe('#_createMissingViewMessage()', () => {
                 it('... should have a method `_createMissingViewMessage`', () => {
                     expect(component['_createMissingViewMessage']).toBeDefined();
-                });
-            });
-
-            describe('#_getViewType()', () => {
-                it('... should have a method `_getViewType`', () => {
-                    expect(component['_getViewType']).toBeDefined();
-                });
-
-                it('... should return the table view for a select query', () => {
-                    const viewType = component['_getViewType']('select');
-
-                    expectToBe(viewType, ViewHandleTypes.TABLE);
-                });
-
-                it('... should return the graph view for a construct query', () => {
-                    const viewType = component['_getViewType']('construct');
-
-                    expectToBe(viewType, ViewHandleTypes.GRAPH);
                 });
             });
         });
