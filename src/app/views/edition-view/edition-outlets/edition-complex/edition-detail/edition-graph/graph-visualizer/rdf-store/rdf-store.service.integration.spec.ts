@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
-import { beforeEach, describe, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import type { Literal, Quad, Term } from '@rdfjs/types';
 import { DataFactory, Parser } from 'n3';
@@ -15,6 +15,24 @@ const { literal, namedNode } = DataFactory;
 const EX = 'http://example.org/';
 const XSD_INTEGER = 'http://www.w3.org/2001/XMLSchema#integer';
 const LARGE_TRIPLE_COUNT = 5_000;
+
+/**
+ * Constant: INVALID_QUERY.
+ *
+ * It keeps a query with a syntax error (misspelled SELECT).
+ */
+const INVALID_QUERY = 'SELEC ?s WHERE { ?s ?p ?o }';
+
+/**
+ * Constant: EXPECTED_SYNTAX_ERROR.
+ *
+ * It keeps the expected error of the service for the invalid query:
+ * the name of the engine error and the message with the location of the service.
+ */
+const EXPECTED_SYNTAX_ERROR = {
+    name: 'SyntaxError',
+    message: expect.stringMatching(/^\[RdfStoreService\] Expected/),
+};
 
 const PREFIXES = [
     `PREFIX ex: <${EX}>`,
@@ -79,14 +97,20 @@ describe(
         });
 
         describe('#_importRdfstore()', () => {
-            it('... should import the rdfstore module with a `create` function', async () => {
+            it('... should import the rdfstore module with a `promises.create` function', async () => {
                 const rdfstore = await service['_importRdfstore']();
 
-                expectToBe(typeof rdfstore.create, 'function');
+                expectToBe(typeof rdfstore.promises.create, 'function');
             });
         });
 
         describe('#construct()', () => {
+            it('... should construct an empty array for a query without matches', async () => {
+                const quads = await service.construct(TURTLE, `${PREFIXES}\nCONSTRUCT WHERE { ?s ex:missing ?o }`);
+
+                expectToEqual(quads, []);
+            });
+
             it('... should construct the same quads as parsed by n3 from the turtle data', async () => {
                 const quads = await service.construct(TURTLE, 'CONSTRUCT WHERE { ?s ?p ?o }');
 
@@ -188,6 +212,10 @@ describe(
 
                 expectToBe(bindings.length, LARGE_TRIPLE_COUNT / 10);
             });
+
+            it('... should reject a query with a syntax error with the name of the engine error', async () => {
+                await expect(service.select(TURTLE, INVALID_QUERY)).rejects.toMatchObject(EXPECTED_SYNTAX_ERROR);
+            });
         });
 
         /*
@@ -213,6 +241,10 @@ describe(
 
                 expectToBe(count.value, String(TURTLE_QUADS.length));
                 expectToBe(count.datatype.value, XSD_INTEGER);
+            });
+
+            it('... should reject a query with a syntax error with the name of the engine error', async () => {
+                await expect(service.select(TURTLE, INVALID_QUERY)).rejects.toMatchObject(EXPECTED_SYNTAX_ERROR);
             });
         });
     }

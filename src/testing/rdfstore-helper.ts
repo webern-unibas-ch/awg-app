@@ -18,30 +18,63 @@ import { RdfStoreService } from '@awg-graph/graph-visualizer/rdf-store/rdf-store
 export const RDFSTORE_INTEGRATION_TIMEOUT_MS = 10_000;
 
 /**
+ * The RdfStoreNodeExtra type.
+ *
+ * It holds the further properties of an rdfstore node of the given type (besides type and value),
+ * required as in rdfstore (e.g. the bnodeId of blank nodes).
+ */
+export type RdfStoreNodeExtra<T extends RdfStoreNode['interfaceName']> = Omit<
+    Extract<RdfStoreNode, { interfaceName: T }>,
+    'interfaceName' | 'nominalValue'
+>;
+
+/**
+ * The RdfStoreNodeExtraArgs type.
+ *
+ * It holds the extra argument of `createRdfStoreNode`: optional if the node type has no required properties.
+ */
+type RdfStoreNodeExtraArgs<T extends RdfStoreNode['interfaceName']> =
+    object extends RdfStoreNodeExtra<T> ? [extra?: RdfStoreNodeExtra<T>] : [extra: RdfStoreNodeExtra<T>];
+
+/**
  * The MockRdfstoreOptions interface.
  *
- * It configures the callbacks of a mocked rdfstore.
+ * It configures the promises of a mocked rdfstore.
  */
 export interface MockRdfstoreOptions {
     /**
-     * The error passed to the callback of `create`.
+     * The error that `create` rejects with.
      */
     createError?: unknown;
 
     /**
-     * The error passed to the callback of `load`.
+     * The error that `load` rejects with.
      */
     loadError?: unknown;
 
     /**
-     * The error passed to the callback of `execute`.
+     * The error that `execute` rejects with.
      */
     executeError?: unknown;
 
     /**
-     * The raw response passed to the callback of `execute`.
+     * The raw response that `execute` resolves with.
      */
     response?: unknown;
+}
+
+/**
+ * Helper function: settle.
+ *
+ * It creates a promise that rejects with the given error, if any, or resolves with the given value.
+ *
+ * @param {unknown} error The given error (undefined or null for none).
+ * @param {T} value The given value.
+ * @returns {Promise<T>} The promise.
+ */
+function settle<T>(error: unknown, value: T): Promise<T> {
+    // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- the mocks also reject with non-Error values to test the fallback messages
+    return error == null ? Promise.resolve(value) : Promise.reject(error);
 }
 
 /**
@@ -74,11 +107,15 @@ export function spyOnRdfstoreImport(
  */
 export function createMockRdfstore(options: MockRdfstoreOptions = {}): { rdfstore: RdfStoreModule; store: RdfStore } {
     const store: RdfStore = {
-        load: vi.fn((_mimeType, _data, callback) => callback(options.loadError ?? null, 1)),
-        execute: vi.fn((_query, callback) => callback(options.executeError ?? null, options.response)),
+        promises: {
+            load: vi.fn(() => settle(options.loadError, 1)),
+            execute: vi.fn(() => settle(options.executeError, options.response)) as RdfStore['promises']['execute'],
+        },
     };
     const rdfstore: RdfStoreModule = {
-        create: vi.fn(callback => callback(options.createError ?? null, store)),
+        promises: {
+            create: vi.fn(() => settle(options.createError, store)),
+        },
     };
     return { rdfstore, store };
 }
@@ -88,17 +125,17 @@ export function createMockRdfstore(options: MockRdfstoreOptions = {}): { rdfstor
  *
  * It creates a node of a CONSTRUCT response of rdfstore.
  *
- * @param {RdfStoreNode['interfaceName']} interfaceName The type of the node.
+ * @param {T} interfaceName The type of the node.
  * @param {string} nominalValue The value of the node.
- * @param {Partial<RdfStoreNode>} [extra] Optional further properties (e.g. language, datatype).
- * @returns {RdfStoreNode} The node.
+ * @param {RdfStoreNodeExtra<T>} [extra] Further properties of the type (bnodeId required; language, datatype optional).
+ * @returns {Extract<RdfStoreNode, { interfaceName: T }>} The node.
  */
-export function createRdfStoreNode(
-    interfaceName: RdfStoreNode['interfaceName'],
+export function createRdfStoreNode<T extends RdfStoreNode['interfaceName']>(
+    interfaceName: T,
     nominalValue: string,
-    extra: Partial<RdfStoreNode> = {}
-): RdfStoreNode {
-    return { interfaceName, nominalValue, ...extra };
+    ...[extra]: RdfStoreNodeExtraArgs<T>
+): Extract<RdfStoreNode, { interfaceName: T }> {
+    return { interfaceName, nominalValue, ...extra } as Extract<RdfStoreNode, { interfaceName: T }>;
 }
 
 /**
@@ -107,14 +144,14 @@ export function createRdfStoreNode(
  * It creates a token (bound value) of a SELECT response of rdfstore.
  *
  * @param {RdfStoreToken['token']} type The type of the token.
- * @param {string | number} value The value of the token.
- * @param {Partial<RdfStoreToken>} [extra] Optional further properties (e.g. lang, type).
+ * @param {string} value The value of the token.
+ * @param {{ lang?: string; type?: string }} [extra] Optional further properties of literals (lang, type).
  * @returns {RdfStoreToken} The token.
  */
 export function createRdfStoreToken(
     type: RdfStoreToken['token'],
-    value: string | number,
-    extra: Partial<RdfStoreToken> = {}
+    value: string,
+    extra: { lang?: string; type?: string } = {}
 ): RdfStoreToken {
     return { token: type, value, ...extra };
 }
