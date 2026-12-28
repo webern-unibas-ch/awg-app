@@ -161,7 +161,8 @@
             </p>
             <p class="comment">
                 <p>The RdfStoreModule interface.</p>
-<p>It represents the rdfstore module (imported on first use by the RdfStoreService).
+<p>It represents the part of the rdfstore module (imported on first use by the RdfStoreService)
+that the service uses: the promise API to create a store.
 Only the <a href="../injectables/RdfStoreService.html">RdfStoreService</a> may use it.</p>
 
             </p>
@@ -175,14 +176,14 @@ Only the <a href="../injectables/RdfStoreService.html">RdfStoreService</a> may u
         <tbody>
             <tr>
                 <td class="col-md-3">
-                    <h6><b>Methods</b></h6>
+                    <h6><b>Properties</b></h6>
                 </td>
                 <td class="col-md-9">
                     <ul class="index-list">
                         <li>
-                            <a href="#create" class="reference-link ">
-                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span><span class="reference-link-label">create</span>
-                            </a>
+                                <a href="#promises" class="reference-link ">
+                                    <span class="reference-badge reference-badge--property" aria-hidden="true">P</span><span class="reference-link-label">promises</span>
+                                </a>
                         </li>
                     </ul>
                 </td>
@@ -191,150 +192,106 @@ Only the <a href="../injectables/RdfStoreService.html">RdfStoreService</a> may u
     </table>
 </section>
 
-    <section data-compodoc="block-methods">
-    
-    <h3 id="methods">
-        Methods
-    </h3>
-    <table class="table table-sm table-bordered">
-        <tbody>
-            <tr>
-                <td class="col-md-4">
-                    <a name="create"></a>
-                    <span class="name">
-                        <span ><b>create</b></span>
-                        <a href="#create"><span class="icon ion-ios-link"></span></a>
-                    </span>
-                </td>
-            </tr>
-            <tr>
-                <td class="col-md-4">
-<code>create(callback: (err: <a href="../miscellaneous/variables.html#w">unknown</a>, store: <a href="../interfaces/RdfStore.html">RdfStore</a>) => void)</code>
-                </td>
-            </tr>
 
+
+    <section data-compodoc="block-properties">
+        <h3 id="inputs">Properties</h3>
+            <table class="table table-sm table-bordered">
+                <tbody>
+                        <tr>
+                            <td class="col-md-4">
+                                <a name="promises"></a>
+                                <span class="name "><b>promises</b>
+                                    <a href="#promises">
+                                        <span class="icon ion-ios-link"></span>
+                                    </a>
+                                </span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="col-md-4">
+                                <code>promises:         <code><a href="../interfaces/RdfStore.html" target="_self" >{ create(): Promise&lt;RdfStore&gt; }</a></code>
+</code>
+                            </td>
+                        </tr>
+
+
+                            <tr>
+                                <td class="col-md-4">
+                                    <i>Type : </i>        <code><a href="../interfaces/RdfStore.html" target="_self" >{ create(): Promise&lt;RdfStore&gt; }</a></code>
+
+                                </td>
+                            </tr>
+
+
+
+
+
+                            <tr>
+                                <td class="col-md-4">
+                                    <div class="io-line">Defined in <a href="" data-line="16" class="link-to-prism">src/app/views/edition-view/edition-outlets/edition-complex/edition-detail/edition-graph/graph-visualizer/rdf-store/rdf-store.model.ts:16</a></div>
+                                </td>
+                            </tr>
 
                     <tr>
                         <td class="col-md-4">
-                            <div class="io-line">Defined in <a href="" data-line="13"
-                                    class="link-to-prism">src/app/views/edition-view/edition-outlets/edition-complex/edition-detail/edition-graph/graph-visualizer/rdf-store/rdf-store.model.ts:13</a></div>
+                            <div class="io-description"><p>The promise API of the rdfstore module.</p>
+</div>
                         </td>
                     </tr>
-
-
-            <tr>
-                <td class="col-md-4">
-                        <div class="io-description"><p>It creates a new in-memory store.</p>
-</div>
-
-                            <div class="io-description">
-                                <b>Parameters :</b>
-                                
-                                <table class="params">
-                                    <thead>
-                                        <tr>
-                                            <td>Name</td>
-                                                <td>Type</td>
-                                            <td>Optional</td>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr>
-                                                <td>callback</td>
-                                            <td>
-                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/function" target="_blank" >function</a></code>
-                                            </td>
-
-                                            <td>
-                                                    No
-                                            </td>
-
-
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        <div class="io-description">
-                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
-
-                        </div>
-                            <div class="io-description">
-                                
-                            </div>
-                </td>
-            </tr>
-        </tbody>
-    </table>
-</section>
-
-
+                </tbody>
+            </table>
+    </section>
 </div>
 
 
     <div class="tab-pane fade  tab-source-code" id="source">
-        <pre class="line-numbers compodoc-sourcecode"><code class="language-typescript">import { SparqlBinding } from &#x27;../models/rdf.model&#x27;;
+        <pre class="line-numbers compodoc-sourcecode"><code class="language-typescript">import type { BindingValue, BlankNode, Literal, NamedNode, SelectResult, StorePromises } from &#x27;rdfstore&#x27;;
+
+import { SparqlBinding } from &#x27;../models/rdf.model&#x27;;
 
 /**
  * The RdfStoreModule interface.
  *
- * It represents the rdfstore module (imported on first use by the RdfStoreService).
+ * It represents the part of the rdfstore module (imported on first use by the RdfStoreService)
+ * that the service uses: the promise API to create a store.
  * Only the {@link RdfStoreService} may use it.
  */
 export interface RdfStoreModule {
     /**
-     * It creates a new in-memory store.
+     * The promise API of the rdfstore module.
      */
-    create(callback: (err: unknown, store: RdfStore) &#x3D;&gt; void): void;
+    readonly promises: {
+        /**
+         * It creates a new in-memory store.
+         */
+        create(): Promise&lt;RdfStore&gt;;
+    };
 }
 
 /**
  * The RdfStore interface.
  *
- * It represents an in-memory store instance of rdfstore.
+ * It represents the part of an in-memory store of rdfstore that the service uses:
+ * the promise API to load triples and execute queries.
  */
 export interface RdfStore {
     /**
-     * It loads serialized triples of the given media type into the store.
+     * The promise API of the store.
      */
-    load(mimeType: string, data: string, callback: (err: unknown, size: number) &#x3D;&gt; void): void;
-
-    /**
-     * It executes a SPARQL query against the store.
-     */
-    execute(query: string, callback: (err: unknown, result: unknown) &#x3D;&gt; void): void;
+    readonly promises: Pick&lt;StorePromises, &#x27;load&#x27; | &#x27;execute&#x27;&gt;;
 }
 
 /**
- * The RdfStoreNode interface.
+ * The RdfStoreNode type.
  *
- * It represents an RDF node of a CONSTRUCT response of rdfstore.
+ * It represents an RDF node of a CONSTRUCT response of rdfstore
+ * (the data of the rdfstore terms that the service reads).
  */
-export interface RdfStoreNode {
-    /**
-     * The type of the node.
-     */
-    interfaceName: &#x27;NamedNode&#x27; | &#x27;BlankNode&#x27; | &#x27;Literal&#x27;;
-
-    /**
-     * The value of the node (&#x60;_:id&#x60; for blank nodes).
-     */
-    nominalValue: string;
-
-    /**
-     * The id of a blank node (without &#x60;_:&#x60;).
-     */
-    bnodeId?: string | number;
-
-    /**
-     * The language tag of a literal.
-     */
-    language?: string;
-
-    /**
-     * The datatype IRI of a literal.
-     */
-    datatype?: string | { nominalValue: string };
-}
+export type RdfStoreNode &#x3D;
+    | Pick&lt;NamedNode, &#x27;interfaceName&#x27; | &#x27;nominalValue&#x27;&gt;
+    | Pick&lt;BlankNode, &#x27;interfaceName&#x27; | &#x27;nominalValue&#x27; | &#x27;bnodeId&#x27;&gt;
+    | Pick&lt;Literal, &#x27;interfaceName&#x27; | &#x27;nominalValue&#x27; | &#x27;language&#x27; | &#x27;datatype&#x27;&gt;;
 
 /**
  * The RdfStoreTriple interface.
@@ -367,35 +324,15 @@ export interface RdfStoreConstructResponse {
     /**
      * The constructed triples.
      */
-    triples?: RdfStoreTriple[];
+    triples: RdfStoreTriple[];
 }
 
 /**
- * The RdfStoreToken interface.
+ * The RdfStoreToken type.
  *
  * It represents a bound value of a SELECT response of rdfstore.
  */
-export interface RdfStoreToken {
-    /**
-     * The type of the value.
-     */
-    token: &#x27;uri&#x27; | &#x27;literal&#x27; | &#x27;blank&#x27;;
-
-    /**
-     * The value (&#x60;_:id&#x60; for blank nodes; numbers for some aggregates).
-     */
-    value: string | number;
-
-    /**
-     * The language tag of a literal.
-     */
-    lang?: string;
-
-    /**
-     * The datatype IRI of a literal.
-     */
-    type?: string;
-}
+export type RdfStoreToken &#x3D; BindingValue;
 
 /**
  * The RdfStoreSelectResponse type.
@@ -403,7 +340,7 @@ export interface RdfStoreToken {
  * It represents the SELECT response of rdfstore:
  * one row per solution, with &#x60;null&#x60; for unbound variables.
  */
-export type RdfStoreSelectResponse &#x3D; Record&lt;string, RdfStoreToken | null&gt;[];
+export type RdfStoreSelectResponse &#x3D; SelectResult;
 
 /**
  * The RdfStoreSelectResult interface.

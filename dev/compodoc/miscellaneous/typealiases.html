@@ -231,7 +231,13 @@
                             <a href="#PrefixMap" title="src/app/views/edition-view/edition-outlets/edition-complex/edition-detail/edition-graph/graph-visualizer/models/rdf.model.ts" class="reference-link "><span class="reference-badge reference-badge--typealias" aria-hidden="true">T</span><span class="reference-link-label"><b>PrefixMap</b>&nbsp;&nbsp;&nbsp;(src/.../rdf.model.ts)</span></a>
                         </li>
                         <li>
+                            <a href="#RdfStoreNode" title="src/app/views/edition-view/edition-outlets/edition-complex/edition-detail/edition-graph/graph-visualizer/rdf-store/rdf-store.model.ts" class="reference-link "><span class="reference-badge reference-badge--typealias" aria-hidden="true">T</span><span class="reference-link-label"><b>RdfStoreNode</b>&nbsp;&nbsp;&nbsp;(src/.../rdf-store.model.ts)</span></a>
+                        </li>
+                        <li>
                             <a href="#RdfStoreSelectResponse" title="src/app/views/edition-view/edition-outlets/edition-complex/edition-detail/edition-graph/graph-visualizer/rdf-store/rdf-store.model.ts" class="reference-link "><span class="reference-badge reference-badge--typealias" aria-hidden="true">T</span><span class="reference-link-label"><b>RdfStoreSelectResponse</b>&nbsp;&nbsp;&nbsp;(src/.../rdf-store.model.ts)</span></a>
+                        </li>
+                        <li>
+                            <a href="#RdfStoreToken" title="src/app/views/edition-view/edition-outlets/edition-complex/edition-detail/edition-graph/graph-visualizer/rdf-store/rdf-store.model.ts" class="reference-link "><span class="reference-badge reference-badge--typealias" aria-hidden="true">T</span><span class="reference-link-label"><b>RdfStoreToken</b>&nbsp;&nbsp;&nbsp;(src/.../rdf-store.model.ts)</span></a>
                         </li>
                         <li>
                             <a href="#RdfTerm" title="src/app/views/edition-view/edition-outlets/edition-complex/edition-detail/edition-graph/graph-visualizer/models/rdf.model.ts" class="reference-link "><span class="reference-badge reference-badge--typealias" aria-hidden="true">T</span><span class="reference-link-label"><b>RdfTerm</b>&nbsp;&nbsp;&nbsp;(src/.../rdf.model.ts)</span></a>
@@ -1125,6 +1131,30 @@ Unbound variables (e.g. from OPTIONAL) are missing.</p>
         <tbody>
             <tr>
                 <td class="col-md-4">
+                    <a name="RdfStoreNode"></a>
+                    <span class="name "><b>RdfStoreNode</b><a href="#RdfStoreNode"><span class="icon ion-ios-link"></span></a></span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>The RdfStoreNode type.</p>
+<p>It represents an RDF node of a CONSTRUCT response of rdfstore
+(the data of the rdfstore terms that the service reads).</p>
+</div>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                    <code>    <code>Pick&lt;NamedNode | &quot;interfaceName&quot; | &quot;nominalValue&quot;&gt; | Pick&lt;BlankNode | &quot;interfaceName&quot; | &quot;nominalValue&quot; | &quot;bnodeId&quot;&gt; | Pick&lt;Literal | &quot;interfaceName&quot; | &quot;nominalValue&quot; | &quot;language&quot; | &quot;datatype&quot;&gt;</code>
+</code>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
                     <a name="RdfStoreSelectResponse"></a>
                     <span class="name "><b>RdfStoreSelectResponse</b><a href="#RdfStoreSelectResponse"><span class="icon ion-ios-link"></span></a></span>
                 </td>
@@ -1139,7 +1169,30 @@ one row per solution, with <code>null</code> for unbound variables.</p>
             </tr>
             <tr>
                 <td class="col-md-4">
-                    <code>    <code>Record&lt;string, RdfStoreToken | null&gt;[]</code>
+                    <code>    <code>SelectResult</code>
+</code>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="RdfStoreToken"></a>
+                    <span class="name "><b>RdfStoreToken</b><a href="#RdfStoreToken"><span class="icon ion-ios-link"></span></a></span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>The RdfStoreToken type.</p>
+<p>It represents a bound value of a SELECT response of rdfstore.</p>
+</div>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                    <code>    <code>BindingValue</code>
 </code>
                 </td>
             </tr>

@@ -1073,13 +1073,7 @@ customElements.define('compodoc-menu', class extends HTMLElement {
                                 <a href="interfaces/RdfStoreModule.html" data-type="entity-link" >RdfStoreModule</a>
                             </li>
                             <li class="link">
-                                <a href="interfaces/RdfStoreNode.html" data-type="entity-link" >RdfStoreNode</a>
-                            </li>
-                            <li class="link">
                                 <a href="interfaces/RdfStoreSelectResult.html" data-type="entity-link" >RdfStoreSelectResult</a>
-                            </li>
-                            <li class="link">
-                                <a href="interfaces/RdfStoreToken.html" data-type="entity-link" >RdfStoreToken</a>
                             </li>
                             <li class="link">
                                 <a href="interfaces/RdfStoreTriple.html" data-type="entity-link" >RdfStoreTriple</a>
