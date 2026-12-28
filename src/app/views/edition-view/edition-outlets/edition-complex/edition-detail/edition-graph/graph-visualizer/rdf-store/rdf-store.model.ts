@@ -1,66 +1,49 @@
+import type { BindingValue, BlankNode, Literal, NamedNode, SelectResult, StorePromises } from 'rdfstore';
+
 import { SparqlBinding } from '../models/rdf.model';
 
 /**
  * The RdfStoreModule interface.
  *
- * It represents the rdfstore module (imported on first use by the RdfStoreService).
+ * It represents the part of the rdfstore module (imported on first use by the RdfStoreService)
+ * that the service uses: the promise API to create a store.
  * Only the {@link RdfStoreService} may use it.
  */
 export interface RdfStoreModule {
     /**
-     * It creates a new in-memory store.
+     * The promise API of the rdfstore module.
      */
-    create(callback: (err: unknown, store: RdfStore) => void): void;
+    readonly promises: {
+        /**
+         * It creates a new in-memory store.
+         */
+        create(): Promise<RdfStore>;
+    };
 }
 
 /**
  * The RdfStore interface.
  *
- * It represents an in-memory store instance of rdfstore.
+ * It represents the part of an in-memory store of rdfstore that the service uses:
+ * the promise API to load triples and execute queries.
  */
 export interface RdfStore {
     /**
-     * It loads serialized triples of the given media type into the store.
+     * The promise API of the store.
      */
-    load(mimeType: string, data: string, callback: (err: unknown, size: number) => void): void;
-
-    /**
-     * It executes a SPARQL query against the store.
-     */
-    execute(query: string, callback: (err: unknown, result: unknown) => void): void;
+    readonly promises: Pick<StorePromises, 'load' | 'execute'>;
 }
 
 /**
- * The RdfStoreNode interface.
+ * The RdfStoreNode type.
  *
- * It represents an RDF node of a CONSTRUCT response of rdfstore.
+ * It represents an RDF node of a CONSTRUCT response of rdfstore
+ * (the data of the rdfstore terms that the service reads).
  */
-export interface RdfStoreNode {
-    /**
-     * The type of the node.
-     */
-    interfaceName: 'NamedNode' | 'BlankNode' | 'Literal';
-
-    /**
-     * The value of the node (`_:id` for blank nodes).
-     */
-    nominalValue: string;
-
-    /**
-     * The id of a blank node (without `_:`).
-     */
-    bnodeId?: string | number;
-
-    /**
-     * The language tag of a literal.
-     */
-    language?: string;
-
-    /**
-     * The datatype IRI of a literal.
-     */
-    datatype?: string | { nominalValue: string };
-}
+export type RdfStoreNode =
+    | Pick<NamedNode, 'interfaceName' | 'nominalValue'>
+    | Pick<BlankNode, 'interfaceName' | 'nominalValue' | 'bnodeId'>
+    | Pick<Literal, 'interfaceName' | 'nominalValue' | 'language' | 'datatype'>;
 
 /**
  * The RdfStoreTriple interface.
@@ -93,35 +76,15 @@ export interface RdfStoreConstructResponse {
     /**
      * The constructed triples.
      */
-    triples?: RdfStoreTriple[];
+    triples: RdfStoreTriple[];
 }
 
 /**
- * The RdfStoreToken interface.
+ * The RdfStoreToken type.
  *
  * It represents a bound value of a SELECT response of rdfstore.
  */
-export interface RdfStoreToken {
-    /**
-     * The type of the value.
-     */
-    token: 'uri' | 'literal' | 'blank';
-
-    /**
-     * The value (`_:id` for blank nodes; numbers for some aggregates).
-     */
-    value: string | number;
-
-    /**
-     * The language tag of a literal.
-     */
-    lang?: string;
-
-    /**
-     * The datatype IRI of a literal.
-     */
-    type?: string;
-}
+export type RdfStoreToken = BindingValue;
 
 /**
  * The RdfStoreSelectResponse type.
@@ -129,7 +92,7 @@ export interface RdfStoreToken {
  * It represents the SELECT response of rdfstore:
  * one row per solution, with `null` for unbound variables.
  */
-export type RdfStoreSelectResponse = Record<string, RdfStoreToken | null>[];
+export type RdfStoreSelectResponse = SelectResult;
 
 /**
  * The RdfStoreSelectResult interface.

@@ -1101,6 +1101,20 @@ describe('GraphVisualizerComponent (DONE)', () => {
                         ]);
                     });
 
+                    it('... should show the name of the error as toast title', async () => {
+                        const error = Object.assign(new Error('[RdfStoreService] Expected "SELECT" but "S" found.'), {
+                            name: 'SyntaxError',
+                        });
+                        serviceRunSpy.mockRejectedValue(error);
+
+                        await component['_runQuery'](expectedRequest, new AbortController().signal);
+
+                        expectSpyCall(showToastMessageSpy, 1, [
+                            new ToastMessage('SyntaxError', error.message, 5000),
+                            'error',
+                        ]);
+                    });
+
                     it('... should neither log an error nor show a toast if the run has been aborted', async () => {
                         const abortController = new AbortController();
                         let reject!: (err: unknown) => void;

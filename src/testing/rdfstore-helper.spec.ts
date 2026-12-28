@@ -2,10 +2,9 @@ import { TestBed } from '@angular/core/testing';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { RdfStore, RdfStoreModule } from '@awg-graph/graph-visualizer/rdf-store/rdf-store.model';
 import { RdfStoreService } from '@awg-graph/graph-visualizer/rdf-store/rdf-store.service';
 
-import { expectSpyCall, expectToBe, expectToEqual, getItemAt } from './expect-helper';
+import { expectSpyCall, expectToBe, expectToEqual } from './expect-helper';
 import {
     createMockRdfstore,
     createRdfStoreNode,
@@ -13,15 +12,6 @@ import {
     RDFSTORE_INTEGRATION_TIMEOUT_MS,
     spyOnRdfstoreImport,
 } from './rdfstore-helper';
-
-/**
- * Helper function: createStore.
- *
- * It creates a store from the given rdfstore and resolves it (or rejects with the error).
- */
-const createStore = (rdfstore: RdfStoreModule): Promise<RdfStore> =>
-    // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- rdfstore passes its errors as unknown
-    new Promise((resolve, reject) => rdfstore.create((err, store) => (err ? reject(err) : resolve(store))));
 
 describe('rdfstore-helper', () => {
     afterEach(() => {
@@ -55,49 +45,42 @@ describe('rdfstore-helper', () => {
             expect(createMockRdfstore).toBeDefined();
         });
 
-        it('... should create the mocked store via `create`', async () => {
+        it('... should resolve `create` with the mocked store', async () => {
             const { rdfstore, store } = createMockRdfstore();
 
-            expectToBe(await createStore(rdfstore), store);
+            const createdStore = await rdfstore.promises.create();
+
+            expectToBe(createdStore, store);
         });
 
-        it('... should answer `load` with one loaded triple and `execute` with the given response', () => {
+        it('... should resolve `load` with one loaded triple and `execute` with the given response', async () => {
             const response = { triples: [] };
             const { store } = createMockRdfstore({ response });
-            const loadCallback = vi.fn();
-            const executeCallback = vi.fn();
 
-            store.load('text/turtle', '', loadCallback);
-            store.execute('SELECT * WHERE { ?s ?p ?o }', executeCallback);
+            const size = await store.promises.load('text/turtle', '');
+            const result = await store.promises.execute<typeof response>('SELECT * WHERE { ?s ?p ?o }');
 
-            expectSpyCall(loadCallback, 1, [null, 1]);
-            expectSpyCall(executeCallback, 1, [null, response]);
+            expectToBe(size, 1);
+            expectToBe(result, response);
         });
 
-        it('... should pass the given errors to the callbacks', async () => {
+        it('... should reject with the given errors', async () => {
             const createError = new Error('create');
             const loadError = new Error('load');
             const executeError = 'execute';
             const { rdfstore, store } = createMockRdfstore({ createError, loadError, executeError });
-            const loadCallback = vi.fn();
-            const executeCallback = vi.fn();
 
-            await expect(createStore(rdfstore)).rejects.toBe(createError);
-            store.load('text/turtle', '', loadCallback);
-            store.execute('', executeCallback);
-            const firstLoadCall = getItemAt(loadCallback.mock.calls, 0);
-            const firstExecuteCall = getItemAt(executeCallback.mock.calls, 0);
-
-            expectToBe(firstLoadCall[0], loadError);
-            expectToBe(firstExecuteCall[0], executeError);
+            await expect(rdfstore.promises.create()).rejects.toBe(createError);
+            await expect(store.promises.load('text/turtle', '')).rejects.toBe(loadError);
+            await expect(store.promises.execute('')).rejects.toBe(executeError);
         });
 
         it('... should provide spies for all methods', () => {
             const { rdfstore, store } = createMockRdfstore();
 
-            expectToBe(vi.isMockFunction(rdfstore.create), true);
-            expectToBe(vi.isMockFunction(store.load), true);
-            expectToBe(vi.isMockFunction(store.execute), true);
+            expectToBe(vi.isMockFunction(rdfstore.promises.create), true);
+            expectToBe(vi.isMockFunction(store.promises.load), true);
+            expectToBe(vi.isMockFunction(store.promises.execute), true);
         });
     });
 
@@ -113,6 +96,13 @@ describe('rdfstore-helper', () => {
                 interfaceName: 'NamedNode',
                 nominalValue: 'http://example.org/a',
             });
+        });
+
+        it('... should require the `bnodeId` of a blank node', () => {
+            // @ts-expect-error -- rdfstore always sets the bnodeId of blank nodes
+            const rdfStoreNode = createRdfStoreNode('BlankNode', '_:1');
+
+            expectToBe(rdfStoreNode.nominalValue, '_:1');
         });
 
         it('... should add the given extra properties', () => {
@@ -141,13 +131,13 @@ describe('rdfstore-helper', () => {
         });
 
         it('... should add the given extra properties', () => {
-            const rdfStoreToken = createRdfStoreToken('literal', 5, {
+            const rdfStoreToken = createRdfStoreToken('literal', '5', {
                 type: 'http://www.w3.org/2001/XMLSchema#integer',
             });
 
             expectToEqual(rdfStoreToken, {
                 token: 'literal',
-                value: 5,
+                value: '5',
                 type: 'http://www.w3.org/2001/XMLSchema#integer',
             });
         });

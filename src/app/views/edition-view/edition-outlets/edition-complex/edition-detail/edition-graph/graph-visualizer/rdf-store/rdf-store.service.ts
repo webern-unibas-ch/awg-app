@@ -26,7 +26,7 @@ const ERROR_LOCATION = '[RdfStoreService]';
  *
  * It is the adapter to the rdfstore engine: it loads turtle data into a new in-memory store,
  * executes SPARQL queries and converts the responses into RDF/JS terms.
- * It is the only place that knows the rdfstore API and response formats.
+ * It is the only place that knows the rdfstore (promise) API and response formats.
  * The rdfstore module is imported on first use, so it is a separate lazy chunk.
  */
 @Service()
@@ -41,9 +41,9 @@ export class RdfStoreService {
      * @returns {Promise<Quad[]>} A promise of the constructed quads.
      */
     async construct(turtle: string, query: string): Promise<Quad[]> {
-        const response = await this._execute<RdfStoreConstructResponse | null>(turtle, query);
+        const response = await this._execute<RdfStoreConstructResponse>(turtle, query);
 
-        return (response?.triples ?? []).map(triple =>
+        return response.triples.map(triple =>
             DataFactory.quad(
                 this._toSubject(this._nodeToTerm(triple.subject)),
                 this._toPredicate(this._nodeToTerm(triple.predicate)),
@@ -62,7 +62,7 @@ export class RdfStoreService {
      * @returns {Promise<RdfStoreSelectResult>} A promise of the variables and bindings.
      */
     async select(turtle: string, query: string): Promise<RdfStoreSelectResult> {
-        const rows = (await this._execute<RdfStoreSelectResponse | null>(turtle, query)) ?? [];
+        const rows = await this._execute<RdfStoreSelectResponse>(turtle, query);
 
         const [firstRow] = rows;
         const variables = firstRow ? Object.keys(firstRow) : [];
@@ -120,14 +120,8 @@ export class RdfStoreService {
     private async _createStore(): Promise<RdfStore> {
         const rdfstore = await this._loadRdfstore();
 
-        return new Promise((resolve, reject) => {
-            rdfstore.create((err, store) => {
-                if (err) {
-                    reject(this._toError(err, 'An unknown error occurred while creating the store.'));
-                    return;
-                }
-                resolve(store);
-            });
+        return rdfstore.promises.create().catch((err: unknown) => {
+            throw this._toError(err, 'An unknown error occurred while creating the store.');
         });
     }
 
@@ -167,14 +161,8 @@ export class RdfStoreService {
      * @returns {Promise<number>} A promise of the number of loaded triples.
      */
     private _load(store: RdfStore, turtle: string): Promise<number> {
-        return new Promise((resolve, reject) => {
-            store.load('text/turtle', turtle, (err, size) => {
-                if (err) {
-                    reject(this._toError(err, 'An unknown error occurred while loading the triples.'));
-                    return;
-                }
-                resolve(size);
-            });
+        return store.promises.load('text/turtle', turtle).catch((err: unknown) => {
+            throw this._toError(err, 'An unknown error occurred while loading the triples.');
         });
     }
 
@@ -188,14 +176,8 @@ export class RdfStoreService {
      * @returns {Promise<T>} A promise of the raw response.
      */
     private _query<T>(store: RdfStore, query: string): Promise<T> {
-        return new Promise((resolve, reject) => {
-            store.execute(query, (err, result) => {
-                if (err) {
-                    reject(this._toError(err, 'An unknown error occurred while executing the query.'));
-                    return;
-                }
-                resolve(result as T);
-            });
+        return store.promises.execute<T>(query).catch((err: unknown) => {
+            throw this._toError(err, 'An unknown error occurred while executing the query.');
         });
     }
 
@@ -212,13 +194,11 @@ export class RdfStoreService {
             case 'NamedNode':
                 return DataFactory.namedNode(node.nominalValue);
             case 'BlankNode':
-                return DataFactory.blankNode(String(node.bnodeId ?? this._stripBlankNodePrefix(node.nominalValue)));
-            case 'Literal': {
-                const datatype = typeof node.datatype === 'string' ? node.datatype : node.datatype?.nominalValue;
-                return this._literal(node.nominalValue, node.language, datatype);
-            }
+                return DataFactory.blankNode(String(node.bnodeId));
+            case 'Literal':
+                return this._literal(node.nominalValue, node.language, node.datatype);
             default:
-                throw this._error(`Unknown node type: ${String(node.interfaceName)}.`);
+                throw this._error(`Unknown node type: ${(node as RdfStoreNode).interfaceName}.`);
         }
     }
 
@@ -231,17 +211,15 @@ export class RdfStoreService {
      * @returns {RdfTerm} The term.
      */
     private _tokenToTerm(token: RdfStoreToken): RdfTerm {
-        const value = String(token.value);
-
         switch (token.token) {
             case 'uri':
-                return DataFactory.namedNode(value);
+                return DataFactory.namedNode(token.value);
             case 'blank':
-                return DataFactory.blankNode(this._stripBlankNodePrefix(value));
+                return DataFactory.blankNode(this._stripBlankNodePrefix(token.value));
             case 'literal':
-                return this._literal(value, token.lang, token.type);
+                return this._literal(token.value, token.lang, token.type);
             default:
-                throw this._error(`Unknown token type: ${String(token.token)}.`);
+                throw this._error(`Unknown token type: ${(token as RdfStoreToken).token}.`);
         }
     }
 
@@ -320,8 +298,9 @@ export class RdfStoreService {
     /**
      * Private method: _toError.
      *
-     * It converts an unknown error of rdfstore into an Error with the location of the service.
-     * The original error is kept as `cause`.
+     * It converts an error of rdfstore or of its import into an Error with the location of the service
+     * and the name of the original error (e.g. `SyntaxError`). The original error is kept as `cause`.
+     * rdfstore rejects with Errors only; other values (string or none) can come from the import.
      *
      * @param {unknown} err The given error.
      * @param {string} fallbackMessage The message if the error has none.
@@ -329,7 +308,9 @@ export class RdfStoreService {
      */
     private _toError(err: unknown, fallbackMessage: string): Error {
         if (err instanceof Error) {
-            return this._error(err.message || fallbackMessage, err);
+            const error = this._error(err.message || fallbackMessage, err);
+            error.name = err.name;
+            return error;
         }
         return this._error(typeof err === 'string' ? err : fallbackMessage, err);
     }

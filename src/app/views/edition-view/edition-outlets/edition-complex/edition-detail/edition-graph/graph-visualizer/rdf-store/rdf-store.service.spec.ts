@@ -49,10 +49,9 @@ describe('RdfStoreService (DONE)', () => {
 
             await service.construct(TURTLE, 'CONSTRUCT WHERE { ?s ?p ?o }');
 
-            expectSpyCall(rdfstore.create as any, 1);
-            expectToBe((store.load as any).mock.calls[0][0], 'text/turtle');
-            expectToBe((store.load as any).mock.calls[0][1], TURTLE);
-            expectToBe((store.execute as any).mock.calls[0][0], 'CONSTRUCT WHERE { ?s ?p ?o }');
+            expectSpyCall(rdfstore.promises.create as any, 1);
+            expectSpyCall(store.promises.load as any, 1, ['text/turtle', TURTLE]);
+            expectSpyCall(store.promises.execute as any, 1, 'CONSTRUCT WHERE { ?s ?p ?o }');
         });
 
         it('... should convert named nodes, blank nodes and literals into quads', async () => {
@@ -68,7 +67,7 @@ describe('RdfStoreService (DONE)', () => {
                     object: createRdfStoreNode('Literal', 'x'),
                 },
                 {
-                    subject: createRdfStoreNode('BlankNode', '_:9'),
+                    subject: createRdfStoreNode('BlankNode', '_:9', { bnodeId: 9 }),
                     predicate: createRdfStoreNode('NamedNode', `${EX}q`),
                     object: createRdfStoreNode('Literal', 'x', { language: 'de' }),
                 },
@@ -76,11 +75,6 @@ describe('RdfStoreService (DONE)', () => {
                     subject: createRdfStoreNode('NamedNode', `${EX}a`),
                     predicate: createRdfStoreNode('NamedNode', `${EX}n`),
                     object: createRdfStoreNode('Literal', '5', { datatype: XSD_INTEGER }),
-                },
-                {
-                    subject: createRdfStoreNode('NamedNode', `${EX}a`),
-                    predicate: createRdfStoreNode('NamedNode', `${EX}m`),
-                    object: createRdfStoreNode('Literal', '6', { datatype: { nominalValue: XSD_INTEGER } }),
                 },
             ];
             spyOnRdfstoreImport(service, createMockRdfstore({ response: { triples } }).rdfstore);
@@ -92,7 +86,6 @@ describe('RdfStoreService (DONE)', () => {
                 quad(blankNode('8'), namedNode(`${EX}p`), literal('x')),
                 quad(blankNode('9'), namedNode(`${EX}q`), literal('x', 'de')),
                 quad(namedNode(`${EX}a`), namedNode(`${EX}n`), literal('5', namedNode(XSD_INTEGER))),
-                quad(namedNode(`${EX}a`), namedNode(`${EX}m`), literal('6', namedNode(XSD_INTEGER))),
             ];
             expectToBe(quads.length, expectedQuads.length);
             quads.forEach((actualQuad, i) => {
@@ -103,11 +96,11 @@ describe('RdfStoreService (DONE)', () => {
         });
 
         it('... should resolve an empty array if the response has no triples', async () => {
-            spyOnRdfstoreImport(service, createMockRdfstore({ response: {} }).rdfstore);
-            expectToEqual(await service.construct(TURTLE, 'CONSTRUCT WHERE { ?s ?p ?o }'), []);
+            spyOnRdfstoreImport(service, createMockRdfstore({ response: { triples: [] } }).rdfstore);
 
-            spyOnRdfstoreImport(service, createMockRdfstore({ response: null }).rdfstore);
-            expectToEqual(await service.construct(TURTLE, 'CONSTRUCT WHERE { ?s ?p ?o }'), []);
+            const quads = await service.construct(TURTLE, 'CONSTRUCT WHERE { ?s ?p ?o }');
+
+            expectToEqual(quads, []);
         });
 
         it('... should reject for a literal subject', async () => {
@@ -129,7 +122,7 @@ describe('RdfStoreService (DONE)', () => {
             const triples = [
                 {
                     subject: createRdfStoreNode('NamedNode', `${EX}a`),
-                    predicate: createRdfStoreNode('BlankNode', '_:1'),
+                    predicate: createRdfStoreNode('BlankNode', '_:1', { bnodeId: 1 }),
                     object: createRdfStoreNode('NamedNode', `${EX}b`),
                 },
             ];
@@ -199,7 +192,6 @@ describe('RdfStoreService (DONE)', () => {
                     b: createRdfStoreToken('blank', '_:8'),
                     l: createRdfStoreToken('literal', 'x', { lang: 'de' }),
                     t: createRdfStoreToken('literal', '5', { type: XSD_INTEGER }),
-                    n: createRdfStoreToken('literal', 7),
                     p: createRdfStoreToken('literal', 'plain'),
                     x: null,
                 },
@@ -212,15 +204,13 @@ describe('RdfStoreService (DONE)', () => {
             const bTerm = getEntryAt(binding, 'b');
             const lTerm = getEntryAt(binding, 'l');
             const tTerm = getEntryAt(binding, 't');
-            const nTerm = getEntryAt(binding, 'n');
             const pTerm = getEntryAt(binding, 'p');
 
-            expectToEqual(Object.keys(binding), ['s', 'b', 'l', 't', 'n', 'p']);
+            expectToEqual(Object.keys(binding), ['s', 'b', 'l', 't', 'p']);
             expectToBe(sTerm.equals(namedNode(`${EX}a`)), true);
             expectToBe(bTerm.equals(blankNode('8')), true);
             expectToBe(lTerm.equals(literal('x', 'de')), true);
             expectToBe(tTerm.equals(literal('5', namedNode(XSD_INTEGER))), true);
-            expectToBe(nTerm.equals(literal('7')), true);
             expectToBe(pTerm.equals(literal('plain')), true);
         });
 
@@ -248,12 +238,12 @@ describe('RdfStoreService (DONE)', () => {
             expectToBe(Object.isFrozen(getItemAt(bindings, 0)), true);
         });
 
-        it('... should resolve empty variables and bindings for an empty or missing response', async () => {
+        it('... should resolve empty variables and bindings for an empty response', async () => {
             spyOnRdfstoreImport(service, createMockRdfstore({ response: [] }).rdfstore);
-            expectToEqual(await service.select(TURTLE, 'SELECT * WHERE { ?s ?p ?o }'), { variables: [], bindings: [] });
 
-            spyOnRdfstoreImport(service, createMockRdfstore({ response: null }).rdfstore);
-            expectToEqual(await service.select(TURTLE, 'SELECT * WHERE { ?s ?p ?o }'), { variables: [], bindings: [] });
+            const result = await service.select(TURTLE, 'SELECT * WHERE { ?s ?p ?o }');
+
+            expectToEqual(result, { variables: [], bindings: [] });
         });
 
         it('... should reject for an unknown token type', async () => {
@@ -281,6 +271,17 @@ describe('RdfStoreService (DONE)', () => {
             });
         });
 
+        it('... should keep the name of Error instances', async () => {
+            const error = Object.assign(new Error('Expected "SELECT" but "S" found.'), { name: 'SyntaxError' });
+            spyOnRdfstoreImport(service, createMockRdfstore({ executeError: error }).rdfstore);
+
+            await expect(service.select(TURTLE, query)).rejects.toMatchObject({
+                name: 'SyntaxError',
+                message: '[RdfStoreService] Expected "SELECT" but "S" found.',
+                cause: error,
+            });
+        });
+
         it('... should prefix string errors and keep them as cause', async () => {
             spyOnRdfstoreImport(
                 service,
@@ -288,6 +289,7 @@ describe('RdfStoreService (DONE)', () => {
             );
 
             await expect(service.select(TURTLE, query)).rejects.toMatchObject({
+                name: 'Error',
                 message: '[RdfStoreService] Unknown filter expression type',
                 cause: 'Unknown filter expression type',
             });
@@ -338,11 +340,12 @@ describe('RdfStoreService (DONE)', () => {
             expectSpyCall(importSpy, 1);
         });
 
-        it('... should reject with the error of a failed import and keep it as cause', async () => {
-            const error = new Error('Failed to fetch dynamically imported module');
+        it('... should reject with the error of a failed import and keep its name and the error as cause', async () => {
+            const error = new TypeError('Failed to fetch dynamically imported module');
             spyOnRdfstoreImport(service).mockRejectedValue(error);
 
             await expect(service['_loadRdfstore']()).rejects.toMatchObject({
+                name: 'TypeError',
                 message: '[RdfStoreService] Failed to fetch dynamically imported module',
                 cause: error,
             });
