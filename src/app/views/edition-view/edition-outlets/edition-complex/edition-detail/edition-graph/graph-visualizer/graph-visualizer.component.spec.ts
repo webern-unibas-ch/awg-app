@@ -1102,9 +1102,7 @@ describe('GraphVisualizerComponent (DONE)', () => {
                     });
 
                     it('... should show the name of the error as toast title', async () => {
-                        const error = Object.assign(new Error('[RdfStoreService] Expected "SELECT" but "S" found.'), {
-                            name: 'SyntaxError',
-                        });
+                        const error = new SyntaxError('[RdfStoreService] Expected "SELECT" but "S" found.');
                         serviceRunSpy.mockRejectedValue(error);
 
                         await component['_runQuery'](expectedRequest, new AbortController().signal);

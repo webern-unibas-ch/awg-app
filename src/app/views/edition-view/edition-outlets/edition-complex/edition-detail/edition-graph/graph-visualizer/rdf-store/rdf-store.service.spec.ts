@@ -272,7 +272,7 @@ describe('RdfStoreService (DONE)', () => {
         });
 
         it('... should keep the name of Error instances', async () => {
-            const error = Object.assign(new Error('Expected "SELECT" but "S" found.'), { name: 'SyntaxError' });
+            const error = new SyntaxError('Expected "SELECT" but "S" found.');
             spyOnRdfstoreImport(service, createMockRdfstore({ executeError: error }).rdfstore);
 
             await expect(service.select(TURTLE, query)).rejects.toMatchObject({
