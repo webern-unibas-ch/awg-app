@@ -117,7 +117,7 @@
         "d3-zoom": "^3.0.1",
         "n3": "^2.13.12",
         "ngx-json-viewer": "^3.2.1",
-        "rdfstore": "webern-unibas-ch/rdfstore-js#v0.9.18-alpha.27",
+        "rdfstore": "webern-unibas-ch/rdfstore-js#v0.9.18-alpha.28",
         "rxjs": "~7.8.2",
         "stream": "^0.0.3",
         "tslib": "^2.9.1"
