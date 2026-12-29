@@ -67,6 +67,13 @@ export class GraphEditorSparqlComponent {
     readonly errorMessageRequest = output<ToastMessage>();
 
     /**
+     * Readonly output signal: infoMessageRequest.
+     *
+     * It emits an info message to be displayed.
+     */
+    readonly infoMessageRequest = output<ToastMessage>();
+
+    /**
      * Readonly output signal: performQueryRequest.
      *
      * It emits a request to perform a query.
@@ -109,13 +116,9 @@ export class GraphEditorSparqlComponent {
     /**
      * Readonly computed signal: isExampleQueriesEnabled.
      *
-     * It holds a boolean flag if the query is a valid query (with type, label and string)
-     * and a query list is given.
+     * It holds a boolean flag if a query list is given.
      */
-    readonly isExampleQueriesEnabled = computed(() => {
-        const query = this.query();
-        return !!(query.queryType && query.queryLabel && query.queryString && this.queryList().length);
-    });
+    readonly isExampleQueriesEnabled = computed(() => this.queryList().length > 0);
 
     /**
      * Public method: clearQuery.
@@ -144,13 +147,28 @@ export class GraphEditorSparqlComponent {
      * Public method: onViewChange.
      *
      * It switches the query according to the given view type
-     * and performs the switched query.
+     * and performs the switched query. If the query cannot be switched,
+     * it emits an info message to the {@link infoMessageRequest} instead.
+     * An empty query is kept and left to {@link performQuery}, which reports it.
      *
      * @param {ViewHandleTypes} viewType The given view type.
-     * @returns {void} Performs a new query with switched query type.
+     * @returns {void} Performs a new query with switched query type or triggers the info message.
      */
     onViewChange(viewType: ViewHandleTypes): void {
-        this.query.set(GRAPH_QUERY_UTILS.switchQueryType(this.query(), viewType));
+        const query = this.query();
+        if (!query.queryString) {
+            this.performQuery();
+            return;
+        }
+
+        const targetType = viewType === ViewHandleTypes.TABLE ? 'select' : 'construct';
+        const switchedQuery = GRAPH_QUERY_UTILS.switchQueryType(query, targetType);
+        if (!switchedQuery) {
+            this.infoMessageRequest.emit(this._createMissingViewMessage(viewType));
+            return;
+        }
+
+        this.query.set(switchedQuery);
         this.performQuery();
     }
 
@@ -181,5 +199,23 @@ export class GraphEditorSparqlComponent {
      */
     resetQuery(query: GraphQuery): void {
         this.resetQueryRequest.emit(query);
+    }
+
+    /**
+     * Private method: _createMissingViewMessage.
+     *
+     * It creates the info message for a query that cannot be converted for a given view type.
+     *
+     * @param {ViewHandleTypes} viewType The given view type.
+     * @returns {ToastMessage} The info message.
+     */
+    private _createMissingViewMessage(viewType: ViewHandleTypes): ToastMessage {
+        const reason = viewType === ViewHandleTypes.GRAPH ? ' (e.g. because of FILTER, OPTIONAL or GROUP BY)' : '';
+
+        return new ToastMessage(
+            `No ${viewType} view for this query`,
+            `This query cannot be converted for the ${viewType} view${reason}. The current view is kept.`,
+            6000
+        );
     }
 }

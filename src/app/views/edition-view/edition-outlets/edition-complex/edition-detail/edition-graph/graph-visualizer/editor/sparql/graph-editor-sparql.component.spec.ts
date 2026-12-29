@@ -53,6 +53,7 @@ describe('GraphEditorSparqlComponent (DONE)', () => {
     let resetQuerySpy: Spy;
     let switchQueryTypeSpy: Spy;
     let emitErrorMessageRequestSpy: Spy;
+    let emitInfoMessageRequestSpy: Spy;
     let emitPerformQueryRequestSpy: Spy;
     let emitResetQueryRequestSpy: Spy;
 
@@ -110,6 +111,7 @@ describe('GraphEditorSparqlComponent (DONE)', () => {
         resetQuerySpy = vi.spyOn(component, 'resetQuery');
         switchQueryTypeSpy = vi.spyOn(GRAPH_QUERY_UTILS, 'switchQueryType');
         emitErrorMessageRequestSpy = vi.spyOn(component.errorMessageRequest, 'emit');
+        emitInfoMessageRequestSpy = vi.spyOn(component.infoMessageRequest, 'emit');
         emitPerformQueryRequestSpy = vi.spyOn(component.performQueryRequest, 'emit');
         emitResetQueryRequestSpy = vi.spyOn(component.resetQueryRequest, 'emit');
     });
@@ -209,24 +211,24 @@ describe('GraphEditorSparqlComponent (DONE)', () => {
         });
 
         describe('... computed signal `isExampleQueriesEnabled`', () => {
-            it('... should hold true if queryList is given and query has type, label and string', () => {
+            it('... should hold true if queryList is not empty', () => {
                 expectToBe(component.isExampleQueriesEnabled(), true);
             });
 
-            describe('... should hold false if', () => {
-                it.each([
-                    { desc: 'query.queryType is null', query: { queryType: null }, list: undefined },
-                    { desc: 'query.queryLabel is an empty string', query: { queryLabel: '' }, list: undefined },
-                    { desc: 'query.queryString is an empty string', query: { queryString: '' }, list: undefined },
-                    { desc: 'queryList is empty', query: {}, list: [] },
-                ])('... $desc', ({ query, list }) => {
-                    fixture.componentRef.setInput('query', { ...expectedConstructQuery1, ...query });
-                    if (list) {
-                        fixture.componentRef.setInput('queryList', list);
-                    }
-
-                    expectToBe(component.isExampleQueriesEnabled(), false);
+            it('... should hold true for an empty query without type', () => {
+                fixture.componentRef.setInput('query', {
+                    ...expectedConstructQuery1,
+                    queryType: null,
+                    queryString: '',
                 });
+
+                expectToBe(component.isExampleQueriesEnabled(), true);
+            });
+
+            it('... should hold false if queryList is empty', () => {
+                fixture.componentRef.setInput('queryList', []);
+
+                expectToBe(component.isExampleQueriesEnabled(), false);
             });
         });
 
@@ -691,13 +693,59 @@ describe('GraphEditorSparqlComponent (DONE)', () => {
                 it('... should set `query` to the query switched by `GRAPH_QUERY_UTILS.switchQueryType` and trigger `performQuery()`', () => {
                     component.onViewChange(ViewHandleTypes.TABLE);
 
-                    expectSpyCall(switchQueryTypeSpy, 1, [expectedConstructQuery1, ViewHandleTypes.TABLE]);
+                    expectSpyCall(switchQueryTypeSpy, 1, [expectedConstructQuery1, 'select']);
                     expectToEqual(component.query(), {
                         ...expectedConstructQuery1,
                         queryType: 'select',
                         queryString: 'SELECT *\nWHERE { ?test ?has ?success }',
                     });
                     expectSpyCall(performQuerySpy, 1);
+                    expectSpyCall(emitInfoMessageRequestSpy, 0);
+                });
+
+                it('... should trigger `performQuery()` with the type of an edited query string that fits the view', () => {
+                    component.query.set({ ...expectedConstructQuery1, queryType: 'select' });
+
+                    component.onViewChange(ViewHandleTypes.GRAPH);
+
+                    expectToEqual(component.query(), expectedConstructQuery1);
+                    expectSpyCall(performQuerySpy, 1);
+                    expectSpyCall(emitInfoMessageRequestSpy, 0);
+                });
+
+                it('... should emit only the `errorMessageRequest` and keep the query if no query string is given', () => {
+                    component.clearQuery();
+
+                    component.onViewChange(ViewHandleTypes.TABLE);
+
+                    expectToEqual(component.query(), { ...expectedConstructQuery1, queryString: '' });
+                    expectSpyCall(emitErrorMessageRequestSpy, 1);
+                    expectSpyCall(emitInfoMessageRequestSpy, 0);
+                });
+
+                describe('... should only emit `infoMessageRequest` for a query that cannot be converted for the', () => {
+                    it.each([
+                        {
+                            viewType: ViewHandleTypes.GRAPH,
+                            queryType: 'select' as const,
+                            queryString: 'SELECT ?c (COUNT(?s) AS ?n) WHERE { ?s a ?c } GROUP BY ?c',
+                        },
+                        {
+                            viewType: ViewHandleTypes.TABLE,
+                            queryType: 'construct' as const,
+                            queryString: 'CONSTRUCT { ?s ?p ?o',
+                        },
+                    ])('... $viewType view', ({ viewType, queryType, queryString }) => {
+                        const query: GraphQuery = { queryType, queryLabel: 'Test Query', queryString };
+                        const expectedMessage = component['_createMissingViewMessage'](viewType);
+                        component.query.set(query);
+
+                        component.onViewChange(viewType);
+
+                        expectSpyCall(emitInfoMessageRequestSpy, 1, expectedMessage);
+                        expectSpyCall(performQuerySpy, 0);
+                        expectToEqual(component.query(), query);
+                    });
                 });
             });
 
@@ -791,6 +839,38 @@ describe('GraphEditorSparqlComponent (DONE)', () => {
                     component.resetQuery(expectedConstructQuery2);
 
                     expectSpyCall(emitResetQueryRequestSpy, 1, expectedConstructQuery2);
+                });
+            });
+
+            describe('#_createMissingViewMessage()', () => {
+                it('... should have a method `_createMissingViewMessage`', () => {
+                    expect(component['_createMissingViewMessage']).toBeDefined();
+                });
+
+                it('... should return a message with possible reasons for the graph view', () => {
+                    const message = component['_createMissingViewMessage'](ViewHandleTypes.GRAPH);
+
+                    expectToEqual(
+                        message,
+                        new ToastMessage(
+                            'No graph view for this query',
+                            'This query cannot be converted for the graph view (e.g. because of FILTER, OPTIONAL or GROUP BY). The current view is kept.',
+                            6000
+                        )
+                    );
+                });
+
+                it('... should return a message without reasons for the table view', () => {
+                    const message = component['_createMissingViewMessage'](ViewHandleTypes.TABLE);
+
+                    expectToEqual(
+                        message,
+                        new ToastMessage(
+                            'No table view for this query',
+                            'This query cannot be converted for the table view. The current view is kept.',
+                            6000
+                        )
+                    );
                 });
             });
         });

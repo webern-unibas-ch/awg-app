@@ -171,9 +171,9 @@ export class GraphVisualizerComponent {
     /**
      * Public method: resetQuery.
      *
-     * It resets a given query to its initial value
-     * if it is known from the query list (or to the first query of the list
-     * if no query is given), and performs it.
+     * It resets a given query to its initial value from the query list
+     * (or to the first query of the list if the query is unknown or not given),
+     * keeps its type (and thus the view) if possible, and performs it.
      *
      * @param {GraphQuery} [query] The given sample query.
      * @returns {void} Resets and performs the query.
@@ -184,7 +184,8 @@ export class GraphVisualizerComponent {
             return;
         }
 
-        this.query.set({ ...foundQuery });
+        const switchedQuery = GRAPH_QUERY_UTILS.switchQueryType(foundQuery, query?.queryType ?? null);
+        this.query.set(switchedQuery ?? { ...foundQuery });
 
         this.performQuery();
     }

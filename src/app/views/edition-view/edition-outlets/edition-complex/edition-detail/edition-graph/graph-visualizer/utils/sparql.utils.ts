@@ -195,9 +195,10 @@ export function toSelectQuery(query: string): string | null {
  *
  * It converts a given SELECT query into the short form of a CONSTRUCT query
  * (`CONSTRUCT WHERE { triples }`) with the same pattern (case-insensitive).
- * The projection is dropped, solution modifiers (GROUP BY, ORDER BY, LIMIT etc.) are kept.
+ * The projection is dropped, solution modifiers (ORDER BY, LIMIT etc.) are kept.
  * Queries whose pattern is not a plain triples pattern (with FILTER, OPTIONAL etc.,
- * nested groups or property paths) are not converted.
+ * nested groups or property paths) are not converted, nor are grouped queries
+ * (GROUP BY, HAVING), which rdfstore does not support for CONSTRUCT.
  *
  * @param {string} query The given SELECT query.
  * @returns {string | null} The CONSTRUCT query, or null if the query cannot be converted.
@@ -218,6 +219,11 @@ export function toConstructQuery(query: string): string | null {
 
     const pattern = code.slice(patternStart + 1, patternEnd);
     if (pattern.includes('{') || PROPERTY_PATH_REGEX.test(pattern) || NON_TRIPLES_PATTERN_REGEX.test(pattern)) {
+        return null;
+    }
+
+    const isGrouped = _findKeyword(code, ['group', 'having'], patternEnd) !== -1;
+    if (isGrouped) {
         return null;
     }
 

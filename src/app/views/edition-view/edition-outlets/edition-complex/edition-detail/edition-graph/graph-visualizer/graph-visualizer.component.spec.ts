@@ -620,6 +620,15 @@ describe('GraphVisualizerComponent (DONE)', () => {
 
                     expectSpyCall(showToastMessageSpy, 1, [toastMessage, 'error']);
                 });
+
+                it('... should trigger `showToastMessage()` on infoMessageRequest event', () => {
+                    consoleSpy = vi.spyOn(console, 'info').mockImplementation(mockConsole.log);
+                    const toastMessage = new ToastMessage('Test', 'test message');
+
+                    getChildCmp(GraphEditorSparqlComponent).infoMessageRequest.emit(toastMessage);
+
+                    expectSpyCall(showToastMessageSpy, 1, [toastMessage, 'info']);
+                });
             });
 
             describe('GraphResultsConstructComponent (hollow)', () => {
@@ -753,6 +762,42 @@ describe('GraphVisualizerComponent (DONE)', () => {
                     component.resetQuery(changedQuery);
 
                     expectToEqual(component.query(), expectedSecondQuery);
+                });
+
+                it('... should reset a cleared query that was performed with another query type', () => {
+                    component.query.set({ ...expectedSecondQuery, queryString: 'ASK {}' });
+                    component.performQuery();
+                    component.query.update(query => ({ ...query, queryString: '' }));
+
+                    component.resetQuery(component.query());
+
+                    expectToEqual(component.query(), expectedSecondQuery);
+                });
+
+                it('... should reset a changed query that was switched to the table view to the select version', () => {
+                    const expectedSelectVersion: GraphQuery = {
+                        ...expectedSecondQuery,
+                        queryType: 'select',
+                        queryString: expectedSecondQuery.queryString.replace('CONSTRUCT', 'SELECT *'),
+                    };
+
+                    component.resetQuery({ ...expectedSelectVersion, queryString: '' });
+
+                    expectToEqual(component.query(), expectedSelectVersion);
+                });
+
+                it('... should reset to the query from queryList if it cannot be switched to the current query type', async () => {
+                    const filterQuery: GraphQuery = {
+                        queryType: 'select',
+                        queryLabel: 'Test Query 4',
+                        queryString: 'SELECT * WHERE { ?s ?p ?o FILTER (?s = ?o) }',
+                    };
+                    fixture.componentRef.setInput('rdfData', { ...expectedRdfData, queryList: [filterQuery] });
+                    await detectChangesOnPush(fixture);
+
+                    component.resetQuery({ ...filterQuery, queryType: 'construct', queryString: '' });
+
+                    expectToEqual(component.query(), filterQuery);
                 });
 
                 it('... should set initial query (queryList[0]) if no query is provided', () => {

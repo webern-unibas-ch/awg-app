@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import { expectToBe, expectToEqual, getItemAt } from '@testing/expect-helper';
 
-import { ViewHandleTypes } from '@awg-shared/view-handle-button-group/view-handle.model';
 import { GraphQuery, GraphQueryType } from '@awg-views/edition-view/models/graph.model';
 
 import {
@@ -117,42 +116,23 @@ describe('GraphQueryUtils (DONE)', () => {
                 expect(findQuery([], secondQuery)).toBeUndefined();
             });
 
-            describe('... should return the given query as is, if', () => {
-                it('... only queryLabel is known but not queryType', () => {
-                    const secondQuery = getItemAt(expectedQueryList, 1);
-                    const thirdQuery = getItemAt(expectedQueryList, 2);
-                    const changedQuery: GraphQuery = {
-                        ...secondQuery,
-                        queryType: 'select',
-                        queryString: thirdQuery.queryString,
-                    };
+            it('... should return the first query with the queryLabel if only the queryLabel is known', () => {
+                const secondQuery = getItemAt(expectedQueryList, 1);
+                const changedQuery: GraphQuery = { ...secondQuery, queryType: 'ask', queryString: '' };
 
-                    const foundQuery = findQuery(expectedQueryList, changedQuery);
+                const foundQuery = findQuery(expectedQueryList, changedQuery);
 
-                    expectToBe(foundQuery, changedQuery);
-                });
+                expectToBe(foundQuery, secondQuery);
+            });
 
-                it('... only queryType is known but not queryLabel', () => {
-                    const secondQuery = getItemAt(expectedQueryList, 1);
-                    const changedQuery: GraphQuery = { ...secondQuery, queryLabel: 'select all tests' };
+            it('... should return the first query of the query list if the queryLabel is unknown', () => {
+                const firstQuery = getItemAt(expectedQueryList, 0);
+                const secondQuery = getItemAt(expectedQueryList, 1);
+                const changedQuery: GraphQuery = { ...secondQuery, queryLabel: 'unknown' };
 
-                    const foundQuery = findQuery(expectedQueryList, changedQuery);
+                const foundQuery = findQuery(expectedQueryList, changedQuery);
 
-                    expectToBe(foundQuery, changedQuery);
-                });
-
-                it('... given query is not in queryList', () => {
-                    const changedQuery: GraphQuery = {
-                        queryType: 'select',
-                        queryLabel: 'Test Query 4',
-                        queryString:
-                            'PREFIX example: <https://example.com/onto#> \n\n SELECT * WHERE { ?test4 ?has ?success4 . }',
-                    };
-
-                    const foundQuery = findQuery(expectedQueryList, changedQuery);
-
-                    expectToBe(foundQuery, changedQuery);
-                });
+                expectToBe(foundQuery, firstQuery);
             });
         });
 
@@ -201,8 +181,8 @@ describe('GraphQueryUtils (DONE)', () => {
                 expect(switchQueryType).toBeDefined();
             });
 
-            it('... should switch a construct query to a select query for the table view', () => {
-                const switchedQuery = switchQueryType(constructQuery, ViewHandleTypes.TABLE);
+            it('... should switch a construct query to a select query', () => {
+                const switchedQuery = switchQueryType(constructQuery, 'select');
 
                 expectToEqual(switchedQuery, {
                     ...constructQuery,
@@ -211,8 +191,8 @@ describe('GraphQueryUtils (DONE)', () => {
                 });
             });
 
-            it('... should switch a select query to a construct query for the graph view', () => {
-                const switchedQuery = switchQueryType(selectQuery, ViewHandleTypes.GRAPH);
+            it('... should switch a select query to a construct query', () => {
+                const switchedQuery = switchQueryType(selectQuery, 'construct');
 
                 expectToEqual(switchedQuery, {
                     ...selectQuery,
@@ -228,7 +208,7 @@ describe('GraphQueryUtils (DONE)', () => {
                     queryString: 'construct { ?s ?p ?o } where { ?s ?p ?o }',
                 };
 
-                const switchedQuery = switchQueryType(query, ViewHandleTypes.TABLE);
+                const switchedQuery = switchQueryType(query, 'select');
 
                 expectToEqual(switchedQuery, {
                     ...query,
@@ -240,59 +220,44 @@ describe('GraphQueryUtils (DONE)', () => {
             it('... should not mutate the given query', () => {
                 const query = { ...constructQuery };
 
-                switchQueryType(query, ViewHandleTypes.TABLE);
+                switchQueryType(query, 'select');
 
                 expectToEqual(query, constructQuery);
             });
 
-            it.each([
-                {
-                    desc: 'a construct query for the graph view',
-                    query: { queryType: 'construct', queryLabel: 'Q', queryString: 'CONSTRUCT\nWHERE {}' },
-                    viewType: ViewHandleTypes.GRAPH,
-                },
-                {
-                    desc: 'a select query for the table view',
-                    query: { queryType: 'select', queryLabel: 'Q', queryString: 'SELECT *\nWHERE {}' },
-                    viewType: ViewHandleTypes.TABLE,
-                },
-                {
-                    desc: 'a construct query without `CONSTRUCT` for the table view',
-                    query: { queryType: 'construct', queryLabel: 'Q', queryString: 'ASK WHERE {}' },
-                    viewType: ViewHandleTypes.TABLE,
-                },
-                {
-                    desc: 'a select query without `SELECT` for the graph view',
-                    query: { queryType: 'select', queryLabel: 'Q', queryString: 'ASK WHERE {}' },
-                    viewType: ViewHandleTypes.GRAPH,
-                },
-                {
-                    desc: 'a select query with a non-triples pattern for the graph view',
-                    query: {
-                        queryType: 'select',
-                        queryLabel: 'Q',
-                        queryString: 'SELECT *\nWHERE { ?s ?p ?o OPTIONAL { ?o ?q ?r } }',
-                    },
-                    viewType: ViewHandleTypes.GRAPH,
-                },
-                {
-                    desc: 'any query for the grid view',
-                    query: { queryType: 'construct', queryLabel: 'Q', queryString: 'CONSTRUCT\nWHERE {}' },
-                    viewType: ViewHandleTypes.GRID,
-                },
-                {
-                    desc: 'any query for an unknown view',
-                    query: { queryType: 'construct', queryLabel: 'Q', queryString: 'CONSTRUCT\nWHERE {}' },
-                    viewType: undefined as unknown as ViewHandleTypes,
-                },
-            ] as { desc: string; query: GraphQuery; viewType: ViewHandleTypes }[])(
-                '... should keep $desc unchanged',
-                ({ query, viewType }) => {
-                    const switchedQuery = switchQueryType(query, viewType);
+            describe('... should return a query with the type of its edited query string for', () => {
+                it.each<{ desc: string; query: GraphQuery; targetType: GraphQueryType }>([
+                    { desc: 'a construct query', query: constructQuery, targetType: 'construct' },
+                    { desc: 'a select query', query: selectQuery, targetType: 'select' },
+                ])('... $desc', ({ query, targetType }) => {
+                    const switchedQuery = switchQueryType({ ...query, queryType: 'ask' }, targetType);
 
-                    expectToBe(switchedQuery, query);
-                }
-            );
+                    expectToEqual(switchedQuery, query);
+                });
+            });
+
+            describe('... should return null for', () => {
+                it.each<{ desc: string; queryString: string; targetType: GraphQueryType }>([
+                    {
+                        desc: 'a construct query with an unclosed template to a select query',
+                        queryString: 'CONSTRUCT { ?s ?p ?o',
+                        targetType: 'select',
+                    },
+                    {
+                        desc: 'a select query with a non-triples pattern to a construct query',
+                        queryString: 'SELECT *\nWHERE { ?s ?p ?o OPTIONAL { ?o ?q ?r } }',
+                        targetType: 'construct',
+                    },
+                    { desc: 'an ask query to a select query', queryString: 'ASK {}', targetType: 'select' },
+                    { desc: 'an ask query to a construct query', queryString: 'ASK {}', targetType: 'construct' },
+                    { desc: 'a query to a type without conversion', queryString: 'SELECT * {}', targetType: 'ask' },
+                    { desc: 'an empty query to a construct query', queryString: '', targetType: 'construct' },
+                ])('... $desc', ({ queryString, targetType }) => {
+                    const switchedQuery = switchQueryType({ ...selectQuery, queryString }, targetType);
+
+                    expect(switchedQuery).toBeNull();
+                });
+            });
         });
 
         describe('#emptyResult()', () => {
