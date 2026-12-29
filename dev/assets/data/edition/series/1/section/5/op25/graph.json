@@ -49,7 +49,7 @@
                     {
                         "queryType": "select",
                         "queryLabel": "Finde alle Ressource-Klassen und zähle deren Vorkommen",
-                        "queryString": "PREFIX dcterms: <http://purl.org/dc/terms/> \nPREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> \nPREFIX owl: <http://www.w3.org/2002/07/owl#> \nPREFIX awg: <https://edition.anton-webern.ch/webern-onto#> \n\n\t SELECT ?resource_class (COUNT (?resource_class) AS ?count) \n WHERE { \n\t ?resource a ?resource_class . \n } \n GROUP BY ?resource_class \n ORDER BY ?count \n LIMIT 100"
+                        "queryString": "PREFIX dcterms: <http://purl.org/dc/terms/> \nPREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> \nPREFIX owl: <http://www.w3.org/2002/07/owl#> \nPREFIX awg: <https://edition.anton-webern.ch/webern-onto#> \n\n SELECT ?resource_class (COUNT (?resource_class) AS ?count) \n WHERE { \n\t ?resource a ?resource_class . \n } \n GROUP BY ?resource_class \n ORDER BY ?count \n LIMIT 100"
                     },
                     {
                         "queryType": "select",

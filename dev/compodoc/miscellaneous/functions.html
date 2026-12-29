@@ -2078,9 +2078,10 @@ without false matches and positions in the masked query match the original.</p>
                         <div class="io-description"><p>Utils method: toConstructQuery.</p>
 <p>It converts a given SELECT query into the short form of a CONSTRUCT query
 (<code>CONSTRUCT WHERE { triples }</code>) with the same pattern (case-insensitive).
-The projection is dropped, solution modifiers (GROUP BY, ORDER BY, LIMIT etc.) are kept.
+The projection is dropped, solution modifiers (ORDER BY, LIMIT etc.) are kept.
 Queries whose pattern is not a plain triples pattern (with FILTER, OPTIONAL etc.,
-nested groups or property paths) are not converted.</p>
+nested groups or property paths) are not converted, nor are grouped queries
+(GROUP BY, HAVING), which rdfstore does not support for CONSTRUCT.</p>
 </div>
 
                             <div class="io-description">
@@ -8671,8 +8672,9 @@ also if the node itself lies outside.</p>
             <tr>
                 <td class="col-md-4">
                         <div class="io-description"><p>Utils method: findQuery.</p>
-<p>It finds the query of a given query list with the same label and type as a given query
-(the given query itself if it is not in the list, the first query of the list if none is given).</p>
+<p>It finds the query of a given query list that fits a given query best:
+the one with the same label and type, otherwise the first one with the same label
+(the type changes with the query string), otherwise the first query of the list.</p>
 </div>
 
                             <div class="io-description">
@@ -8885,7 +8887,7 @@ with the query type derived from its query string.</p>
             </tr>
             <tr>
                 <td class="col-md-4">
-<code>switchQueryType(query: <a href="../classes/GraphQuery.html" target="_self">GraphQuery</a>, viewType: <a href="../miscellaneous/enumerations.html#ViewHandleTypes" target="_self">ViewHandleTypes</a>)</code>
+<code>switchQueryType(query: <a href="../classes/GraphQuery.html" target="_self">GraphQuery</a>, targetType: <a href="../miscellaneous/typealiases.html#GraphQueryType" target="_self">GraphQueryType</a>)</code>
                 </td>
             </tr>
 
@@ -8895,9 +8897,9 @@ with the query type derived from its query string.</p>
             <tr>
                 <td class="col-md-4">
                         <div class="io-description"><p>Utils method: switchQueryType.</p>
-<p>It switches the type and string of a given query according to a given view type
-(a CONSTRUCT query to a SELECT query for the table view and vice versa for the graph view).
-Queries that need no or allow no conversion are returned unchanged.</p>
+<p>It switches the type and string of a given query to a given query type
+(a CONSTRUCT query to a SELECT query and vice versa).
+The current type is derived from the query string, which may have been edited since the type was set.</p>
 </div>
 
                             <div class="io-description">
@@ -8930,9 +8932,9 @@ Queries that need no or allow no conversion are returned unchanged.</p>
                                             </td>
                                         </tr>
                                         <tr>
-                                                <td>viewType</td>
+                                                <td>targetType</td>
                                             <td>
-                                                            <code><a href="../miscellaneous/enumerations.html#ViewHandleTypes" target="_self" >ViewHandleTypes</a></code>
+                                                            <code><a href="../miscellaneous/typealiases.html#GraphQueryType" target="_self" >GraphQueryType</a></code>
                                             </td>
 
                                             <td>
@@ -8941,7 +8943,7 @@ Queries that need no or allow no conversion are returned unchanged.</p>
 
 
                                             <td>
-                                                    <p>The given view type.</p>
+                                                    <p>The given query type to switch to.</p>
 
                                             </td>
                                         </tr>
@@ -8949,11 +8951,11 @@ Queries that need no or allow no conversion are returned unchanged.</p>
                                 </table>
                             </div>
                         <div class="io-description">
-                            <b>Returns : </b>        <code><a href="../classes/GraphQuery.html" target="_self" >GraphQuery</a></code>
+                            <b>Returns : </b>    <code>GraphQuery | null</code>
 
                         </div>
                             <div class="io-description">
-                                <p>The switched query (or the given query if nothing is to switch).</p>
+                                <p>The query of the target type, or null if it cannot be converted.</p>
 
                             </div>
                 </td>
