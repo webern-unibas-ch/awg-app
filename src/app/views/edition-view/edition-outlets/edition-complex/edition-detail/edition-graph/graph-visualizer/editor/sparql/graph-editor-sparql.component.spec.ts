@@ -729,24 +729,15 @@ describe('GraphEditorSparqlComponent (DONE)', () => {
                             viewType: ViewHandleTypes.GRAPH,
                             queryType: 'select' as const,
                             queryString: 'SELECT ?c (COUNT(?s) AS ?n) WHERE { ?s a ?c } GROUP BY ?c',
-                            expectedMessage: new ToastMessage(
-                                'No graph view for this query',
-                                'This query cannot be converted for the graph view (e.g. because of FILTER, OPTIONAL or GROUP BY). The current view is kept.',
-                                6000
-                            ),
                         },
                         {
                             viewType: ViewHandleTypes.TABLE,
                             queryType: 'construct' as const,
                             queryString: 'CONSTRUCT { ?s ?p ?o',
-                            expectedMessage: new ToastMessage(
-                                'No table view for this query',
-                                'This query cannot be converted for the table view. The current view is kept.',
-                                6000
-                            ),
                         },
-                    ])('... $viewType view', ({ viewType, queryType, queryString, expectedMessage }) => {
+                    ])('... $viewType view', ({ viewType, queryType, queryString }) => {
                         const query: GraphQuery = { queryType, queryLabel: 'Test Query', queryString };
+                        const expectedMessage = component['_createMissingViewMessage'](viewType);
                         component.query.set(query);
 
                         component.onViewChange(viewType);
@@ -854,6 +845,32 @@ describe('GraphEditorSparqlComponent (DONE)', () => {
             describe('#_createMissingViewMessage()', () => {
                 it('... should have a method `_createMissingViewMessage`', () => {
                     expect(component['_createMissingViewMessage']).toBeDefined();
+                });
+
+                it('... should return a message with possible reasons for the graph view', () => {
+                    const message = component['_createMissingViewMessage'](ViewHandleTypes.GRAPH);
+
+                    expectToEqual(
+                        message,
+                        new ToastMessage(
+                            'No graph view for this query',
+                            'This query cannot be converted for the graph view (e.g. because of FILTER, OPTIONAL or GROUP BY). The current view is kept.',
+                            6000
+                        )
+                    );
+                });
+
+                it('... should return a message without reasons for the table view', () => {
+                    const message = component['_createMissingViewMessage'](ViewHandleTypes.TABLE);
+
+                    expectToEqual(
+                        message,
+                        new ToastMessage(
+                            'No table view for this query',
+                            'This query cannot be converted for the table view. The current view is kept.',
+                            6000
+                        )
+                    );
                 });
             });
         });
