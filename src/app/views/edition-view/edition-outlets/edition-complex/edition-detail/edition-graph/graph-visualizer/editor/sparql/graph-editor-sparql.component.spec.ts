@@ -693,7 +693,7 @@ describe('GraphEditorSparqlComponent (DONE)', () => {
                 it('... should set `query` to the query switched by `GRAPH_QUERY_UTILS.switchQueryType` and trigger `performQuery()`', () => {
                     component.onViewChange(ViewHandleTypes.TABLE);
 
-                    expectSpyCall(switchQueryTypeSpy, 1, [expectedConstructQuery1, ViewHandleTypes.TABLE]);
+                    expectSpyCall(switchQueryTypeSpy, 1, [expectedConstructQuery1, 'select']);
                     expectToEqual(component.query(), {
                         ...expectedConstructQuery1,
                         queryType: 'select',

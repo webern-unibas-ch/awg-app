@@ -996,12 +996,6 @@ describe('GraphVisualizerComponent (DONE)', () => {
                 });
             });
 
-            describe('#_switchToQueryType()', () => {
-                it('... should have a method `_switchToQueryType`', () => {
-                    expect(component['_switchToQueryType']).toBeDefined();
-                });
-            });
-
             describe('#_runQuery()', () => {
                 let expectedRequest: SparqlQueryRequest;
 

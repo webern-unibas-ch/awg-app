@@ -1,4 +1,3 @@
-import { ViewHandleTypes } from '@awg-shared/view-handle-button-group/view-handle.model';
 import { GraphQuery, GraphQueryType } from '@awg-views/edition-view/models/graph.model';
 
 import { SparqlResult } from '../models/sparql-result.model';
@@ -8,7 +7,7 @@ import { SPARQL_UTILS } from './sparql.utils';
 /**
  * The QueryTypeConversion interface.
  *
- * It represents the conversion of a query of one type into another type.
+ * It represents the conversion of a query of a given type into another type.
  */
 interface QueryTypeConversion {
     /**
@@ -17,25 +16,19 @@ interface QueryTypeConversion {
     readonly from: GraphQueryType;
 
     /**
-     * The query type to convert to.
-     */
-    readonly to: GraphQueryType;
-
-    /**
      * The function converting the query string (null if it cannot be converted).
      */
     readonly convert: (queryString: string) => string | null;
 }
 
 /**
- * Object constant: VIEW_QUERY_TYPE_CONVERSIONS.
+ * Object constant: QUERY_TYPE_CONVERSIONS.
  *
- * It keeps the query type conversion of each view type (null if the view needs no conversion).
+ * It keeps the conversions by the query type to convert to.
  */
-const VIEW_QUERY_TYPE_CONVERSIONS: Readonly<Record<ViewHandleTypes, QueryTypeConversion | null>> = {
-    [ViewHandleTypes.GRAPH]: { from: 'select', to: 'construct', convert: SPARQL_UTILS.toConstructQuery },
-    [ViewHandleTypes.GRID]: null,
-    [ViewHandleTypes.TABLE]: { from: 'construct', to: 'select', convert: SPARQL_UTILS.toSelectQuery },
+const QUERY_TYPE_CONVERSIONS: Readonly<Partial<Record<NonNullable<GraphQueryType>, QueryTypeConversion>>> = {
+    construct: { from: 'select', convert: SPARQL_UTILS.toConstructQuery },
+    select: { from: 'construct', convert: SPARQL_UTILS.toSelectQuery },
 };
 
 /**
@@ -104,31 +97,27 @@ export function emptyResult(queryType: GraphQueryType): SparqlResult {
 /**
  * Utils method: switchQueryType.
  *
- * It switches the type and string of a given query according to a given view type
- * (a CONSTRUCT query to a SELECT query for the table view and vice versa for the graph view).
+ * It switches the type and string of a given query to a given query type
+ * (a CONSTRUCT query to a SELECT query and vice versa).
  * The current type is derived from the query string, which may have been edited since the type was set.
- * Queries for views without conversion are returned unchanged.
  *
  * @param {GraphQuery} query The given query.
- * @param {ViewHandleTypes} viewType The given view type.
- * @returns {GraphQuery | null} The query for the view, or null if it cannot be converted.
+ * @param {GraphQueryType} targetType The given query type to switch to.
+ * @returns {GraphQuery | null} The query of the target type, or null if it cannot be converted.
  */
-export function switchQueryType(query: GraphQuery, viewType: ViewHandleTypes): GraphQuery | null {
-    const conversion = VIEW_QUERY_TYPE_CONVERSIONS[viewType];
-    if (!conversion) {
-        return query;
-    }
-
+export function switchQueryType(query: GraphQuery, targetType: GraphQueryType): GraphQuery | null {
     const queryType = SPARQL_UTILS.getQueryType(query.queryString);
-    if (queryType === conversion.to) {
+    if (queryType === targetType) {
         return { ...query, queryType };
     }
-    if (queryType !== conversion.from) {
+
+    const conversion = targetType ? QUERY_TYPE_CONVERSIONS[targetType] : undefined;
+    if (conversion?.from !== queryType) {
         return null;
     }
 
     const queryString = conversion.convert(query.queryString);
-    return queryString ? { ...query, queryString, queryType: conversion.to } : null;
+    return queryString ? { ...query, queryString, queryType: targetType } : null;
 }
 
 /**

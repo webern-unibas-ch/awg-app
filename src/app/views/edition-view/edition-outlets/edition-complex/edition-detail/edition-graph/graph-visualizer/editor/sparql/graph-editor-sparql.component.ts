@@ -161,7 +161,8 @@ export class GraphEditorSparqlComponent {
             return;
         }
 
-        const switchedQuery = GRAPH_QUERY_UTILS.switchQueryType(query, viewType);
+        const targetType = viewType === ViewHandleTypes.TABLE ? 'select' : 'construct';
+        const switchedQuery = GRAPH_QUERY_UTILS.switchQueryType(query, targetType);
         if (!switchedQuery) {
             this.infoMessageRequest.emit(this._createMissingViewMessage(viewType));
             return;
