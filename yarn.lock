@@ -4123,7 +4123,7 @@ __metadata:
     angular-eslint: "npm:^22.9.0"
     bootstrap: "npm:^5.3.9"
     codemirror: "npm:^6.0.2"
-    commit-and-tag-version: "npm:^13.6.2"
+    commit-and-tag-version: "npm:^13.6.3"
     conventional-recommended-bump: "npm:^12.1.1"
     d3-drag: "npm:^3.0.1"
     d3-fetch: "npm:^3.0.2"
@@ -4132,7 +4132,7 @@ __metadata:
     d3-zoom: "npm:^3.0.1"
     esbuild-visualizer: "npm:^0.7.0"
     eslint: "npm:^10.17.0"
-    eslint-plugin-jsdoc: "npm:^65.9.3"
+    eslint-plugin-jsdoc: "npm:^65.11.0"
     eslint-plugin-prettier: "npm:^5.5.7"
     globals: "npm:^17.15.1"
     gzipper: "npm:^8.3.0"
@@ -4710,9 +4710,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"commit-and-tag-version@npm:^13.6.2":
-  version: 13.6.2
-  resolution: "commit-and-tag-version@npm:13.6.2"
+"commit-and-tag-version@npm:^13.6.3":
+  version: 13.6.3
+  resolution: "commit-and-tag-version@npm:13.6.3"
   dependencies:
     "@conventional-changelog/git-client": "npm:3.2.0"
     "@conventional-changelog/template": "npm:1.4.1"
@@ -4721,7 +4721,7 @@ __metadata:
     conventional-changelog-config-spec: "npm:2.1.0"
     conventional-changelog-conventionalcommits: "npm:10.4.1"
     conventional-recommended-bump: "npm:12.1.1"
-    detect-indent: "npm:^7.0.2"
+    detect-indent: "npm:^8.0.0"
     detect-newline: "npm:^4.0.1"
     dotgitignore: "npm:^2.1.0"
     fast-xml-parser: "npm:^5.12.1"
@@ -4732,7 +4732,7 @@ __metadata:
     yargs: "npm:^18.2.1"
   bin:
     commit-and-tag-version: bin/cli.js
-  checksum: 10c0/de8a7de702c0af2cc81468c07443d7a747a6ca23487eeb30532ca85d7f1953cb8ee76da939de808d37dfa2f95c829fb61aa58f869d75645b4fe06e71e4612c4e
+  checksum: 10c0/5b607ead501010738f13a47e58874cff93da375d51717bd23d449bea6137615dde68014c2508b65ae69a8dafb8bdde256023129e1858e9b303ac4b6093a19b55
   languageName: node
   linkType: hard
 
@@ -5164,10 +5164,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"detect-indent@npm:^7.0.2":
-  version: 7.0.2
-  resolution: "detect-indent@npm:7.0.2"
-  checksum: 10c0/adb1334ca3fe516dc6817aff0a777540b88643ab92fe13a72d0f5d12721ca796ffdd0e5fedb7b45e6e82657156c6ad44f5d5758157f0439532ae7d07b595146b
+"detect-indent@npm:^8.0.0":
+  version: 8.0.0
+  resolution: "detect-indent@npm:8.0.0"
+  checksum: 10c0/da1f77cebc7de7ead6974fba7772dd449d12fa356e0d14dbbf7e3b6661cbd0f28a191bc105bcff3f4b3a3f4f99491bf0f33bf435f56b1909400be85a715564de
   languageName: node
   linkType: hard
 
@@ -5727,9 +5727,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"eslint-plugin-jsdoc@npm:^65.9.3":
-  version: 65.9.3
-  resolution: "eslint-plugin-jsdoc@npm:65.9.3"
+"eslint-plugin-jsdoc@npm:^65.11.0":
+  version: 65.11.0
+  resolution: "eslint-plugin-jsdoc@npm:65.11.0"
   dependencies:
     "@es-joy/escodegen": "npm:^5.0.1"
     "@es-joy/jsdoccomment": "npm:~1.2.13"
@@ -5753,7 +5753,7 @@ __metadata:
   peerDependenciesMeta:
     typescript:
       optional: true
-  checksum: 10c0/96e2699fa50ad4463db608cd478f4eff079471b1cef304f7e0636ca12830af46110e59cfea60a0584a11e9617c6399156e0f4630fd0aa1cd8ce1c5da3ba2fc18
+  checksum: 10c0/db995ea5380f9b46955a1f72df46ed8edf3425f3d8ac26155700d32ebadae656c2976d1fd69de33deecbd452535759357b773117a620f0ba09b8861b549f25b6
   languageName: node
   linkType: hard
 
